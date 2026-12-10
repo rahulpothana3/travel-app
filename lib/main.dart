@@ -2,9 +2,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'firebase_options.dart';
 import 'screens/traveller_dashboard_screen.dart' as dashboard;
+import 'screens/travel_partner_dashboard_screen.dart' as partner_dashboard;
 
 // ==================================================
 // APP COLOURS
@@ -27,47 +29,6 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  ErrorWidget.builder = (FlutterErrorDetails details) {
-    return Material(
-      color: pageBackground,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  color: Colors.red,
-                  size: 45,
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Something went wrong',
-                  style: TextStyle(
-                    color: darkNavy,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  details.exceptionAsString(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.red,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  };
-
   runApp(const TravelBuddyApp());
 }
 
@@ -83,7 +44,6 @@ class TravelBuddyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Travel Together',
       debugShowCheckedModeBanner: false,
-
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -133,7 +93,6 @@ class TravelBuddyApp extends StatelessWidget {
           ),
         ),
       ),
-
       home: const AuthGate(),
     );
   }
@@ -150,33 +109,20 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.userChanges(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: pageBackground,
-            body: Center(
-              child: CircularProgressIndicator(
-                color: primaryBlue,
-              ),
-            ),
+      builder: (context, authSnapshot) {
+        if (authSnapshot.connectionState ==
+            ConnectionState.waiting) {
+          return const LoadingScreen();
+        }
+
+        if (authSnapshot.hasError) {
+          return ErrorScreen(
+            message:
+                'Authentication error: ${authSnapshot.error}',
           );
         }
 
-        if (snapshot.hasError) {
-          return Scaffold(
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'Authentication error:\n${snapshot.error}',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          );
-        }
-
-        final user = snapshot.data;
+        final user = authSnapshot.data;
 
         if (user == null) {
           return const WelcomeScreen();
@@ -186,8 +132,575 @@ class AuthGate extends StatelessWidget {
           return const VerifyEmailScreen();
         }
 
-        return const dashboard.HomeScreen();
+        return UserRoleGate(user: user);
       },
+    );
+  }
+}
+
+// ==================================================
+// USER ROLE AND PARTNER APPROVAL CHECK
+// ==================================================
+
+class UserRoleGate extends StatelessWidget {
+  final User user;
+
+  const UserRoleGate({
+    super.key,
+    required this.user,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .snapshots(),
+      builder: (context, profileSnapshot) {
+        if (profileSnapshot.connectionState ==
+            ConnectionState.waiting) {
+          return const LoadingScreen(
+            message: 'Checking your account...',
+          );
+        }
+
+        if (profileSnapshot.hasError) {
+          return ErrorScreen(
+            message:
+                'Could not load your profile: '
+                '${profileSnapshot.error}',
+          );
+        }
+
+        if (!profileSnapshot.hasData ||
+            !profileSnapshot.data!.exists) {
+          return const MissingProfileScreen();
+        }
+
+        final data = profileSnapshot.data!.data();
+
+        if (data == null) {
+          return const MissingProfileScreen();
+        }
+
+        final accountType = data['accountType']?.toString();
+
+        if (accountType == 'traveller') {
+          if (data['partnerStatus'] != 'notApplicable') {
+            return const AccountStatusErrorScreen();
+          }
+
+          return const dashboard.HomeScreen();
+        }
+
+        if (accountType == 'travelPartner') {
+          final partnerStatus =
+              data['partnerStatus']?.toString();
+
+          switch (partnerStatus) {
+            case 'pending':
+              return const PartnerPendingScreen();
+
+            case 'approved':
+              return const partner_dashboard.TravelPartnerDashboardScreen();
+
+            case 'rejected':
+              return const PartnerRejectedScreen();
+
+            default:
+              return const AccountStatusErrorScreen();
+          }
+        }
+
+        return const AccountStatusErrorScreen();
+      },
+    );
+  }
+}
+
+// ==================================================
+// LOADING SCREEN
+// ==================================================
+
+class LoadingScreen extends StatelessWidget {
+  final String message;
+
+  const LoadingScreen({
+    super.key,
+    this.message = 'Please wait...',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: pageBackground,
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(
+              color: primaryBlue,
+            ),
+            const SizedBox(height: 18),
+            Text(
+              message,
+              style: const TextStyle(
+                color: darkNavy,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// ERROR SCREEN
+// ==================================================
+
+class ErrorScreen extends StatelessWidget {
+  final String message;
+
+  const ErrorScreen({
+    super.key,
+    required this.message,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: pageBackground,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 60,
+                color: Colors.red,
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Something went wrong',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.bold,
+                  color: darkNavy,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 22),
+              ElevatedButton(
+                onPressed: () {
+                  FirebaseAuth.instance.signOut();
+                },
+                child: const Text('Sign Out'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// MISSING PROFILE SCREEN
+// ==================================================
+
+class MissingProfileScreen extends StatelessWidget {
+  const MissingProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: pageBackground,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.person_off_outlined,
+                size: 65,
+                color: primaryBlue,
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Profile not found',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: darkNavy,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Your authentication account exists, '
+                'but your application profile could not '
+                'be found. Please contact support.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 22),
+              ElevatedButton(
+                onPressed: () {
+                  FirebaseAuth.instance.signOut();
+                },
+                child: const Text('Sign Out'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// ACCOUNT STATUS ERROR SCREEN
+// ==================================================
+
+class AccountStatusErrorScreen extends StatelessWidget {
+  const AccountStatusErrorScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: pageBackground,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.warning_amber_rounded,
+                size: 65,
+                color: Colors.orange,
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Account status unavailable',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.bold,
+                  color: darkNavy,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Your account information is incomplete '
+                'or invalid. Please contact support.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 22),
+              ElevatedButton(
+                onPressed: () {
+                  FirebaseAuth.instance.signOut();
+                },
+                child: const Text('Sign Out'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// PARTNER PENDING APPROVAL SCREEN
+// ==================================================
+
+class PartnerPendingScreen extends StatelessWidget {
+  const PartnerPendingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    return Scaffold(
+      backgroundColor: pageBackground,
+      appBar: AppBar(
+        title: const Text('Partner Approval'),
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            tooltip: 'Logout',
+            onPressed: () {
+              FirebaseAuth.instance.signOut();
+            },
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                height: 115,
+                width: 115,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFF3D6),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.hourglass_top_rounded,
+                  size: 65,
+                  color: Color(0xFFD99722),
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Text(
+                'Your application is under review',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.bold,
+                  color: darkNavy,
+                ),
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                'Thank you for registering as a Travel Partner '
+                'with Travel Together.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.6,
+                  color: Color(0xFF718096),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Our admin team is reviewing your application. '
+                'You will be able to access your partner dashboard '
+                'after your account is approved.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: Color(0xFF718096),
+                ),
+              ),
+              const SizedBox(height: 25),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(17),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(
+                    color: const Color(0xFFFFD98E),
+                  ),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.pending_actions,
+                      color: Color(0xFFD99722),
+                      size: 28,
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Approval status: Pending',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: darkNavy,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 25),
+              Text(
+                user?.email ?? '',
+                style: const TextStyle(
+                  color: Color(0xFF718096),
+                ),
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: () {
+                  FirebaseAuth.instance.signOut();
+                },
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// PARTNER REJECTED SCREEN
+// ==================================================
+
+class PartnerRejectedScreen extends StatelessWidget {
+  const PartnerRejectedScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: pageBackground,
+      appBar: AppBar(
+        title: const Text('Application Status'),
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            onPressed: () {
+              FirebaseAuth.instance.signOut();
+            },
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.cancel_outlined,
+                size: 85,
+                color: Colors.redAccent,
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Application not approved',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.bold,
+                  color: darkNavy,
+                ),
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                'Unfortunately, your Travel Partner application '
+                'has not been approved.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.6,
+                  color: Color(0xFF718096),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Please contact the Travel Together support '
+                'team for further information.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF718096),
+                ),
+              ),
+              const SizedBox(height: 25),
+              ElevatedButton.icon(
+                onPressed: () {
+                  FirebaseAuth.instance.signOut();
+                },
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// TEMPORARY PARTNER DASHBOARD
+// ==================================================
+
+class TravelPartnerDashboardScreen extends StatelessWidget {
+  const TravelPartnerDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: pageBackground,
+      appBar: AppBar(
+        title: const Text('Partner Dashboard'),
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            tooltip: 'Logout',
+            onPressed: () {
+              FirebaseAuth.instance.signOut();
+            },
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.business_center_outlined,
+                size: 85,
+                color: primaryBlue,
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Welcome, Travel Partner!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: darkNavy,
+                ),
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                'Your account has been approved.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Color(0xFF718096),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Your actual partner dashboard, package '
+                'management and booking features will be '
+                'developed in the next stage.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: Color(0xFF718096),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -237,9 +750,6 @@ class WelcomeScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: 5),
-
-                      // LOGO AND APP NAME
-
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -267,17 +777,9 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 25),
-
-                      // ILLUSTRATION
-
                       const TravelWelcomeIllustration(),
-
                       const SizedBox(height: 27),
-
-                      // MAIN HEADING
-
                       const Text(
                         'Your Journey.\nYour People. Your World.',
                         textAlign: TextAlign.center,
@@ -288,11 +790,7 @@ class WelcomeScreen extends StatelessWidget {
                           height: 1.25,
                         ),
                       ),
-
                       const SizedBox(height: 13),
-
-                      // DESCRIPTION
-
                       const Text(
                         'Discover amazing places, meet travel buddies '
                         'and explore the world together. Your next '
@@ -304,11 +802,7 @@ class WelcomeScreen extends StatelessWidget {
                           color: Color(0xFF718096),
                         ),
                       ),
-
                       const SizedBox(height: 27),
-
-                      // GET STARTED
-
                       SizedBox(
                         width: double.infinity,
                         height: 55,
@@ -338,11 +832,7 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 13),
-
-                      // LOGIN
-
                       SizedBox(
                         width: double.infinity,
                         height: 53,
@@ -367,11 +857,7 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 22),
-
-                      // SAFETY MESSAGE
-
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -394,7 +880,6 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 12),
                     ],
                   ),
@@ -435,8 +920,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         child: Stack(
           children: [
-            // SUN
-
             Positioned(
               top: 25,
               right: 35,
@@ -449,9 +932,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 ),
               ),
             ),
-
-            // CLOUDS
-
             const Positioned(
               top: 35,
               left: 25,
@@ -461,7 +941,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 size: 48,
               ),
             ),
-
             const Positioned(
               top: 78,
               right: 100,
@@ -471,9 +950,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 size: 35,
               ),
             ),
-
-            // AIRPLANE
-
             const Positioned(
               top: 30,
               left: 105,
@@ -483,9 +959,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 size: 42,
               ),
             ),
-
-            // MOUNTAINS
-
             Positioned(
               bottom: 80,
               left: -25,
@@ -495,19 +968,15 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.85),
               ),
             ),
-
-            Positioned(
+            const Positioned(
               bottom: 65,
               right: -30,
-              child: const Icon(
+              child: Icon(
                 Icons.landscape,
                 size: 185,
                 color: Color(0xFF80B5DF),
               ),
             ),
-
-            // GREEN LANDSCAPE
-
             Positioned(
               bottom: -55,
               left: -25,
@@ -522,9 +991,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 ),
               ),
             ),
-
-            // TWO TRAVELLERS
-
             Positioned(
               bottom: 15,
               left: 0,
@@ -549,9 +1015,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 ],
               ),
             ),
-
-            // LOCATION ICON
-
             Positioned(
               right: 22,
               bottom: 83,
@@ -574,9 +1037,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
                 ),
               ),
             ),
-
-            // GLOBE ICON
-
             Positioned(
               left: 22,
               bottom: 94,
@@ -617,8 +1077,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          // HEAD
-
           Container(
             height: 35,
             width: 35,
@@ -627,9 +1085,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
               shape: BoxShape.circle,
             ),
           ),
-
-          // BODY AND BAG
-
           Stack(
             clipBehavior: Clip.none,
             children: [
@@ -657,9 +1112,6 @@ class TravelWelcomeIllustration extends StatelessWidget {
               ),
             ],
           ),
-
-          // LEGS
-
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -703,6 +1155,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
+  String selectedLoginType = 'traveller';
+
   bool loading = false;
   bool obscurePassword = true;
 
@@ -711,6 +1165,79 @@ class _LoginScreenState extends State<LoginScreen> {
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
+  }
+
+  Widget loginTypeOption({
+    required String value,
+    required String title,
+    required String description,
+    required IconData icon,
+  }) {
+    final bool selected = selectedLoginType == value;
+
+    return InkWell(
+      onTap: loading
+          ? null
+          : () {
+              setState(() {
+                selectedLoginType = value;
+              });
+            },
+      borderRadius: BorderRadius.circular(15),
+      child: Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: selected ? lightBlue : Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: selected
+                ? primaryBlue
+                : const Color(0xFFE0E8F0),
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 30,
+              color: primaryBlue,
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: darkNavy,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF718096),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              color: selected ? primaryBlue : Colors.grey,
+              size: 23,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> login() async {
@@ -727,10 +1254,58 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => loading = true);
 
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final credential =
+          await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text,
       );
+
+      final user = credential.user;
+
+      if (user == null) {
+        throw Exception('Could not sign in. Please try again.');
+      }
+
+      final profile = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      if (!profile.exists) {
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Your account profile was not found. Please contact support.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final accountType =
+          profile.data()?['accountType']?.toString();
+
+      if (accountType != selectedLoginType) {
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              selectedLoginType == 'traveller'
+                  ? 'This is not a Traveller account. Please select Travel Partner Login.'
+                  : 'This is not a Travel Partner account. Please select Traveller Login.',
+            ),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+        return;
+      }
 
       if (!mounted) return;
 
@@ -747,13 +1322,26 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Something went wrong: $e')),
+        SnackBar(
+          content: Text('Something went wrong: $e'),
+        ),
       );
     } finally {
       if (mounted) {
         setState(() => loading = false);
       }
     }
+  }
+
+  void openRegister() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RegisterScreen(
+          initialAccountType: selectedLoginType,
+        ),
+      ),
+    );
   }
 
   @override
@@ -766,12 +1354,49 @@ class _LoginScreenState extends State<LoginScreen> {
         padding: const EdgeInsets.all(22),
         child: ListView(
           children: [
-            const SizedBox(height: 25),
-
+            const SizedBox(height: 15),
             const Icon(
               Icons.account_circle,
-              size: 80,
+              size: 75,
               color: primaryBlue,
+            ),
+            const SizedBox(height: 15),
+            const Text(
+              'Welcome Back!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
+                color: darkNavy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Choose your account type to continue.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: Color(0xFF718096),
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            loginTypeOption(
+              value: 'traveller',
+              title: 'Traveller Login',
+              description:
+                  'Explore destinations, discover packages '
+                  'and connect with travel buddies.',
+              icon: Icons.travel_explore,
+            ),
+            const SizedBox(height: 12),
+            loginTypeOption(
+              value: 'travelPartner',
+              title: 'Travel Partner Login',
+              description:
+                  'Manage your travel business and publish '
+                  'travel packages after approval.',
+              icon: Icons.business_center_outlined,
             ),
 
             const SizedBox(height: 25),
@@ -784,9 +1409,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 prefixIcon: Icon(Icons.email),
               ),
             ),
-
             const SizedBox(height: 18),
-
             TextField(
               controller: passwordController,
               obscureText: obscurePassword,
@@ -807,33 +1430,77 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ForgotPasswordScreen(),
-                    ),
-                  );
-                },
+                onPressed: loading
+                    ? null
+                    : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                const ForgotPasswordScreen(),
+                          ),
+                        );
+                      },
                 child: const Text('Forgot Password?'),
               ),
             ),
-
             const SizedBox(height: 15),
-
             SizedBox(
               height: 50,
               child: ElevatedButton(
                 onPressed: loading ? null : login,
                 child: loading
-                    ? const CircularProgressIndicator(
-                        color: Colors.white,
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
                       )
-                    : const Text('Login'),
+                    : const Text(
+                        'Login',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+            ),
+
+            // REGISTER LINK
+            const SizedBox(height: 15),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  "Don't have an account?",
+                  style: TextStyle(
+                    color: Color(0xFF718096),
+                  ),
+                ),
+                TextButton(
+                  onPressed: loading ? null : openRegister,
+                  child: const Text(
+                    'Register',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+            const Text(
+              'Your account type is checked securely before access is granted.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                color: Color(0xFF718096),
               ),
             ),
           ],
@@ -848,7 +1515,12 @@ class _LoginScreenState extends State<LoginScreen> {
 // ==================================================
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final String initialAccountType;
+
+  const RegisterScreen({
+    super.key,
+    this.initialAccountType = 'traveller',
+  });
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -860,7 +1532,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
 
+  late String selectedAccountType;
+
   bool loading = false;
+  bool obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedAccountType = widget.initialAccountType;
+  }
 
   @override
   void dispose() {
@@ -872,9 +1553,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> register() async {
-    if (nameController.text.trim().isEmpty ||
-        emailController.text.trim().isEmpty ||
-        passwordController.text.isEmpty) {
+    final name = nameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (name.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmPasswordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill all required fields'),
@@ -883,7 +1569,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    if (passwordController.text != confirmPasswordController.text) {
+    if (password != confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Passwords do not match'),
@@ -892,7 +1578,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    if (passwordController.text.length < 6) {
+    if (password.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Password must be at least 6 characters'),
@@ -906,17 +1592,57 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       final credential =
           await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text,
+        email: email,
+        password: password,
       );
 
-      await credential.user?.updateDisplayName(
-        nameController.text.trim(),
-      );
+      final user = credential.user;
 
-      await credential.user?.sendEmailVerification();
+      if (user == null) {
+        throw Exception('Could not create your account.');
+      }
+
+      final uid = user.uid;
+      final String accountType = selectedAccountType;
+
+      final String partnerStatus =
+          accountType == 'travelPartner'
+              ? 'pending'
+              : 'notApplicable';
+
+      await user.updateDisplayName(name);
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .set({
+        'uid': uid,
+        'fullName': name,
+        'email': email,
+        'accountType': accountType,
+        'partnerStatus': partnerStatus,
+        'profileVerified': false,
+        'city': '',
+        'bio': '',
+        'interests': <String>[],
+        'travelStyle': <String>[],
+        'tripsCompleted': 0,
+        'travelBuddyCount': 0,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      await user.sendEmailVerification();
 
       if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Account created! Please verify your email.',
+          ),
+        ),
+      );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
     } on FirebaseAuthException catch (e) {
@@ -931,13 +1657,98 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Something went wrong: $e')),
+        SnackBar(
+          content: Text('Registration error: $e'),
+          duration: const Duration(seconds: 6),
+        ),
       );
     } finally {
       if (mounted) {
         setState(() => loading = false);
       }
     }
+  }
+
+  Widget accountTypeOption({
+    required String value,
+    required String title,
+    required String description,
+    required IconData icon,
+  }) {
+    final bool selected = selectedAccountType == value;
+
+    return InkWell(
+      onTap: loading
+          ? null
+          : () {
+              setState(() {
+                selectedAccountType = value;
+              });
+            },
+      borderRadius: BorderRadius.circular(15),
+      child: Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: selected ? lightBlue : Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: selected
+                ? primaryBlue
+                : const Color(0xFFE0E8F0),
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 30,
+              color: primaryBlue,
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: darkNavy,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF718096),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              color: selected ? primaryBlue : Colors.grey,
+              size: 23,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void openLogin() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+    );
   }
 
   @override
@@ -955,57 +1766,154 @@ class _RegisterScreenState extends State<RegisterScreen> {
               size: 75,
               color: primaryBlue,
             ),
-
-            const SizedBox(height: 20),
-
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Full Name',
+            const SizedBox(height: 12),
+            const Text(
+              'Join Travel Together',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: darkNavy,
               ),
             ),
-
+            const SizedBox(height: 8),
+            const Text(
+              'Choose how you want to use Travel Together.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Color(0xFF718096),
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 22),
+            const Text(
+              'I want to register as',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: darkNavy,
+              ),
+            ),
+            const SizedBox(height: 12),
+            accountTypeOption(
+              value: 'traveller',
+              title: 'Traveller',
+              description:
+                  'Discover destinations, find travel buddies '
+                  'and join exciting trips.',
+              icon: Icons.travel_explore,
+            ),
+            const SizedBox(height: 12),
+            accountTypeOption(
+              value: 'travelPartner',
+              title: 'Travel Partner',
+              description:
+                  'Register as a travel partner and connect '
+                  'with people looking for travel assistance.',
+              icon: Icons.people_alt_outlined,
+            ),
+            const SizedBox(height: 25),
+            TextField(
+              controller: nameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Full Name',
+                prefixIcon: Icon(Icons.person_outline),
+              ),
+            ),
             const SizedBox(height: 15),
-
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
                 labelText: 'Email',
+                prefixIcon: Icon(Icons.email_outlined),
               ),
             ),
-
             const SizedBox(height: 15),
-
             TextField(
               controller: passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
+              obscureText: obscurePassword,
+              decoration: InputDecoration(
                 labelText: 'Password',
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    obscurePassword
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      obscurePassword = !obscurePassword;
+                    });
+                  },
+                ),
               ),
             ),
-
             const SizedBox(height: 15),
-
             TextField(
               controller: confirmPasswordController,
-              obscureText: true,
+              obscureText: obscurePassword,
               decoration: const InputDecoration(
                 labelText: 'Confirm Password',
+                prefixIcon: Icon(Icons.lock_outline),
               ),
             ),
-
             const SizedBox(height: 25),
-
             SizedBox(
-              height: 50,
+              height: 52,
               child: ElevatedButton(
                 onPressed: loading ? null : register,
                 child: loading
-                    ? const CircularProgressIndicator(
-                        color: Colors.white,
+                    ? const SizedBox(
+                        height: 23,
+                        width: 23,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
                       )
-                    : const Text('Create Account'),
+                    : const Text(
+                        'Create Account',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+              ),
+            ),
+
+            // LOGIN LINK
+            const SizedBox(height: 15),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  'Already have an account?',
+                  style: TextStyle(
+                    color: Color(0xFF718096),
+                  ),
+                ),
+                TextButton(
+                  onPressed: loading ? null : openLogin,
+                  child: const Text(
+                    'Login',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+            const Text(
+              'Your account category will be saved securely.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                color: Color(0xFF718096),
               ),
             ),
           ],
@@ -1111,9 +2019,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 size: 85,
                 color: primaryBlue,
               ),
-
               const SizedBox(height: 20),
-
               const Text(
                 'Verify your email address',
                 style: TextStyle(
@@ -1122,24 +2028,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   color: darkNavy,
                 ),
               ),
-
               const SizedBox(height: 12),
-
               Text(
                 FirebaseAuth.instance.currentUser?.email ?? '',
                 textAlign: TextAlign.center,
               ),
-
               const SizedBox(height: 15),
-
               const Text(
                 'Open the verification link sent to your email. '
                 'After verifying, return here and tap the button below.',
                 textAlign: TextAlign.center,
               ),
-
               const SizedBox(height: 25),
-
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -1151,7 +2051,6 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                       : const Text('I Have Verified My Email'),
                 ),
               ),
-
               TextButton(
                 onPressed: resendEmail,
                 child: const Text('Resend Verification Email'),
@@ -1238,15 +2137,12 @@ class _ForgotPasswordScreenState
         child: ListView(
           children: [
             const SizedBox(height: 30),
-
             const Text(
               'Enter your registered email address. '
               'We will send you a password reset link.',
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 25),
-
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
@@ -1254,9 +2150,7 @@ class _ForgotPasswordScreenState
                 labelText: 'Email',
               ),
             ),
-
             const SizedBox(height: 20),
-
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(

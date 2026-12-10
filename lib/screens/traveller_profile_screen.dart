@@ -18,26 +18,14 @@ class TravellerProfileScreen extends StatelessWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Row(
-          children: [
-            Icon(Icons.logout_rounded, color: forestGreen),
-            SizedBox(width: 10),
-            Text('Logout'),
-          ],
-        ),
+        title: const Text('Logout'),
         content: const Text(
           'Are you sure you want to logout from Travel Together?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: darkText),
-            ),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -57,12 +45,8 @@ class TravellerProfileScreen extends StatelessWidget {
       await FirebaseAuth.instance.signOut();
     } catch (e) {
       if (!context.mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Logout failed: $e'),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text('Logout failed: $e')),
       );
     }
   }
@@ -73,9 +57,7 @@ class TravellerProfileScreen extends StatelessWidget {
 
     if (user == null) {
       return const Scaffold(
-        body: Center(
-          child: Text('Please log in to view your profile.'),
-        ),
+        body: Center(child: Text('Please log in to view your profile.')),
       );
     }
 
@@ -95,7 +77,6 @@ class TravellerProfileScreen extends StatelessWidget {
             icon: const Icon(Icons.logout_rounded),
             onPressed: () => _logout(context),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
@@ -111,56 +92,47 @@ class TravellerProfileScreen extends StatelessWidget {
           }
 
           if (snapshot.hasError) {
-            return Center(
+            return const Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      color: Colors.red,
-                      size: 45,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('Could not load your profile.'),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () {},
-                      child: const Text('Please check your connection'),
-                    ),
-                  ],
-                ),
+                padding: EdgeInsets.all(24),
+                child: Text('Could not load your profile. Please try again.'),
               ),
             );
           }
 
-          final data = snapshot.data?.data() ?? {};
+          if (!snapshot.hasData || !snapshot.data!.exists) {
+            return const Center(
+              child: Text(
+                'Your profile information is not available yet.',
+                textAlign: TextAlign.center,
+              ),
+            );
+          }
 
-          final name =
-              data['fullName']?.toString().trim().isNotEmpty == true
-                  ? data['fullName'].toString()
-                  : user.displayName ?? 'Traveller';
+          final data = snapshot.data!.data() ?? {};
+
+          final storedName = data['fullName']?.toString().trim() ?? '';
+          final name = storedName.isNotEmpty
+              ? storedName
+              : user.displayName ?? 'Traveller';
 
           final city = data['city']?.toString() ?? '';
           final bio = data['bio']?.toString() ?? '';
 
-          final interests = List<String>.from(
-            data['interests'] ?? [],
-          );
+          final rawInterests = data['interests'];
+          final interests = rawInterests is List
+              ? rawInterests.map((item) => item.toString()).toList()
+              : <String>[];
 
           final trips = data['tripsCompleted'] ?? 0;
           final buddies = data['travelBuddyCount'] ?? 0;
           final rating = data['rating']?.toString() ?? '—';
-
-          // Verification must be controlled by an authorized administrator.
           final isVerified = data['profileVerified'] == true;
 
           return ListView(
             padding: const EdgeInsets.only(bottom: 30),
             children: [
               _profileHeader(
-                context,
                 name: name,
                 email: user.email ?? '',
                 city: city,
@@ -168,13 +140,11 @@ class TravellerProfileScreen extends StatelessWidget {
                 coverUrl: data['coverUrl']?.toString(),
                 isVerified: isVerified,
               ),
-
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: Column(
                   children: [
                     const SizedBox(height: 18),
-
                     SizedBox(
                       width: double.infinity,
                       height: 52,
@@ -183,8 +153,7 @@ class TravellerProfileScreen extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) =>
-                                  EditTravellerProfileScreen(
+                              builder: (_) => EditTravellerProfileScreen(
                                 profile: data,
                               ),
                             ),
@@ -208,9 +177,7 @@ class TravellerProfileScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 22),
-
                     Row(
                       children: [
                         Expanded(
@@ -238,9 +205,7 @@ class TravellerProfileScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 24),
-
                     _sectionCard(
                       title: 'About Me',
                       icon: Icons.person_outline,
@@ -251,15 +216,11 @@ class TravellerProfileScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.6,
-                          color: bio.isEmpty
-                              ? Colors.black45
-                              : darkText,
+                          color: bio.isEmpty ? Colors.black45 : darkText,
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 16),
-
                     _sectionCard(
                       title: 'Travel Interests',
                       icon: Icons.explore_outlined,
@@ -296,13 +257,9 @@ class TravellerProfileScreen extends StatelessWidget {
                               }).toList(),
                             ),
                     ),
-
                     const SizedBox(height: 16),
-
                     _verificationCard(isVerified),
-
                     const SizedBox(height: 20),
-
                     Text(
                       'Travel Together • Explore Together, Travel Safely',
                       textAlign: TextAlign.center,
@@ -321,8 +278,7 @@ class TravellerProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _profileHeader(
-    BuildContext context, {
+  Widget _profileHeader({
     required String name,
     required String email,
     required String city,
@@ -330,6 +286,9 @@ class TravellerProfileScreen extends StatelessWidget {
     String? coverUrl,
     required bool isVerified,
   }) {
+    final validPhoto = photoUrl != null && photoUrl.trim().isNotEmpty;
+    final validCover = coverUrl != null && coverUrl.trim().isNotEmpty;
+
     return Column(
       children: [
         SizedBox(
@@ -342,14 +301,12 @@ class TravellerProfileScreen extends StatelessWidget {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: forestGreen,
-                  image: DecorationImage(
-                    image: coverUrl != null && coverUrl.isNotEmpty
-                        ? NetworkImage(coverUrl)
-                        : const NetworkImage(
-                            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200',
-                          ),
-                    fit: BoxFit.cover,
-                  ),
+                  image: validCover
+                      ? DecorationImage(
+                          image: NetworkImage(coverUrl),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
                 ),
                 child: Container(
                   decoration: BoxDecoration(
@@ -375,7 +332,6 @@ class TravellerProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-
               Positioned(
                 bottom: 0,
                 left: 0,
@@ -391,10 +347,8 @@ class TravellerProfileScreen extends StatelessWidget {
                       radius: 53,
                       backgroundColor: softGreen,
                       backgroundImage:
-                          photoUrl != null && photoUrl.isNotEmpty
-                              ? NetworkImage(photoUrl)
-                              : null,
-                      child: photoUrl == null || photoUrl.isEmpty
+                          validPhoto ? NetworkImage(photoUrl) : null,
+                      child: !validPhoto
                           ? const Icon(
                               Icons.person,
                               size: 55,
@@ -408,9 +362,7 @@ class TravellerProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-
         const SizedBox(height: 12),
-
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Column(
@@ -439,9 +391,7 @@ class TravellerProfileScreen extends StatelessWidget {
                   ],
                 ],
               ),
-
               const SizedBox(height: 5),
-
               Text(
                 email,
                 style: const TextStyle(
@@ -449,7 +399,6 @@ class TravellerProfileScreen extends StatelessWidget {
                   fontSize: 13,
                 ),
               ),
-
               if (city.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Row(
@@ -572,9 +521,7 @@ class TravellerProfileScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            isVerified
-                ? Icons.verified_user
-                : Icons.shield_outlined,
+            isVerified ? Icons.verified_user : Icons.shield_outlined,
             color: forestGreen,
             size: 31,
           ),
@@ -628,7 +575,6 @@ class EditTravellerProfileScreen extends StatefulWidget {
 
 class _EditTravellerProfileScreenState
     extends State<EditTravellerProfileScreen> {
-  final user = FirebaseAuth.instance.currentUser!;
   final picker = ImagePicker();
 
   late final TextEditingController nameController;
@@ -667,13 +613,17 @@ class _EditTravellerProfileScreenState
   File? selectedCover;
   bool saving = false;
 
+  User? get user => FirebaseAuth.instance.currentUser;
+
   @override
   void initState() {
     super.initState();
 
+    final currentUser = user;
+
     nameController = TextEditingController(
       text: widget.profile['fullName']?.toString() ??
-          user.displayName ??
+          currentUser?.displayName ??
           '',
     );
 
@@ -686,14 +636,22 @@ class _EditTravellerProfileScreenState
     );
 
     emailController = TextEditingController(
-      text: user.email ?? '',
+      text: currentUser?.email ?? '',
     );
 
-    selectedInterests = List<String>.from(
-      widget.profile['interests'] ?? [],
-    );
+    final rawInterests = widget.profile['interests'];
+    selectedInterests = rawInterests is List
+        ? rawInterests.map((item) => item.toString()).toList()
+        : <String>[];
 
-    final savedStyle = widget.profile['travelStyle']?.toString();
+    final rawStyle = widget.profile['travelStyle'];
+    String? savedStyle;
+
+    if (rawStyle is String) {
+      savedStyle = rawStyle;
+    } else if (rawStyle is List && rawStyle.isNotEmpty) {
+      savedStyle = rawStyle.first.toString();
+    }
 
     travelStyle = travelStyles.contains(savedStyle)
         ? savedStyle!
@@ -727,12 +685,8 @@ class _EditTravellerProfileScreenState
         }
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Image selected. Permanent cloud upload is not configured yet.',
-          ),
-        ),
+      message(
+        'Image selected for preview. Permanent cloud upload is not configured yet.',
       );
     } catch (e) {
       message('Could not select image: $e');
@@ -741,6 +695,12 @@ class _EditTravellerProfileScreenState
 
   Future<void> saveChanges() async {
     if (saving) return;
+
+    final currentUser = user;
+    if (currentUser == null) {
+      message('Please log in again to update your profile.');
+      return;
+    }
 
     final name = nameController.text.trim();
     final city = cityController.text.trim();
@@ -755,19 +715,18 @@ class _EditTravellerProfileScreenState
     try {
       await FirebaseFirestore.instance
           .collection('users')
-          .doc(user.uid)
-          .set({
-        'uid': user.uid,
+          .doc(currentUser.uid)
+          .update({
         'fullName': name,
-        'email': user.email ?? '',
+        'email': currentUser.email ?? '',
         'city': city,
         'bio': bioController.text.trim(),
         'interests': selectedInterests,
         'travelStyle': travelStyle,
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      });
 
-      await user.updateDisplayName(name);
+      await currentUser.updateDisplayName(name);
 
       if (!mounted) return;
 
@@ -790,7 +749,6 @@ class _EditTravellerProfileScreenState
 
   void message(String text) {
     if (!mounted) return;
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(text)),
     );
@@ -847,7 +805,6 @@ class _EditTravellerProfileScreenState
             style: TextStyle(color: Colors.black54),
           ),
           const SizedBox(height: 22),
-
           _imagePickerTile(
             title: 'Profile Photo',
             file: selectedPhoto,
@@ -855,9 +812,7 @@ class _EditTravellerProfileScreenState
             onTap: () => chooseImage(cover: false),
             isCover: false,
           ),
-
           const SizedBox(height: 15),
-
           _imagePickerTile(
             title: 'Cover Photo',
             file: selectedCover,
@@ -865,9 +820,7 @@ class _EditTravellerProfileScreenState
             onTap: () => chooseImage(cover: true),
             isCover: true,
           ),
-
           const SizedBox(height: 24),
-
           _editCard(
             title: 'Personal Information',
             child: Column(
@@ -878,8 +831,7 @@ class _EditTravellerProfileScreenState
                   controller: emailController,
                   decoration: InputDecoration(
                     labelText: 'Email Address',
-                    helperText:
-                        'Email changes require authentication.',
+                    helperText: 'Email changes require authentication.',
                     filled: true,
                     fillColor: pageBackground,
                     border: OutlineInputBorder(
@@ -890,17 +842,11 @@ class _EditTravellerProfileScreenState
                 ),
                 const SizedBox(height: 16),
                 inputField('Current City', cityController),
-                inputField(
-                  'About Me',
-                  bioController,
-                  lines: 4,
-                ),
+                inputField('About Me', bioController, lines: 4),
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
           _editCard(
             title: 'Travel Preferences',
             child: DropdownButtonFormField<String>(
@@ -928,17 +874,14 @@ class _EditTravellerProfileScreenState
               },
             ),
           ),
-
           const SizedBox(height: 16),
-
           _editCard(
             title: 'Travel Interests',
             child: Wrap(
               spacing: 9,
               runSpacing: 10,
               children: allInterests.map((interest) {
-                final selected =
-                    selectedInterests.contains(interest);
+                final selected = selectedInterests.contains(interest);
 
                 return FilterChip(
                   label: Text(interest),
@@ -946,9 +889,7 @@ class _EditTravellerProfileScreenState
                   selectedColor: softGreen,
                   checkmarkColor: forestGreen,
                   side: BorderSide(
-                    color: selected
-                        ? forestGreen
-                        : Colors.black12,
+                    color: selected ? forestGreen : Colors.black12,
                   ),
                   onSelected: (value) {
                     setState(() {
@@ -963,9 +904,7 @@ class _EditTravellerProfileScreenState
               }).toList(),
             ),
           ),
-
           const SizedBox(height: 25),
-
           SizedBox(
             height: 53,
             child: ElevatedButton(
@@ -978,9 +917,7 @@ class _EditTravellerProfileScreenState
                 ),
               ),
               child: saving
-                  ? const CircularProgressIndicator(
-                      color: Colors.white,
-                    )
+                  ? const CircularProgressIndicator(color: Colors.white)
                   : const Text(
                       'Save Changes',
                       style: TextStyle(
@@ -990,15 +927,11 @@ class _EditTravellerProfileScreenState
                     ),
             ),
           ),
-
           const SizedBox(height: 12),
-
           SizedBox(
             height: 48,
             child: OutlinedButton(
-              onPressed: saving
-                  ? null
-                  : () => Navigator.pop(context),
+              onPressed: saving ? null : () => Navigator.pop(context),
               style: OutlinedButton.styleFrom(
                 foregroundColor: forestGreen,
                 side: const BorderSide(color: forestGreen),
@@ -1009,7 +942,6 @@ class _EditTravellerProfileScreenState
               child: const Text('Cancel'),
             ),
           ),
-
           const SizedBox(height: 25),
         ],
       ),
@@ -1027,7 +959,7 @@ class _EditTravellerProfileScreenState
 
     if (file != null) {
       image = FileImage(file);
-    } else if (existingUrl != null && existingUrl.isNotEmpty) {
+    } else if (existingUrl != null && existingUrl.trim().isNotEmpty) {
       image = NetworkImage(existingUrl);
     }
 
@@ -1111,10 +1043,7 @@ class _EditTravellerProfileScreenState
               ],
             ),
             const Spacer(),
-            const Icon(
-              Icons.chevron_right,
-              color: Colors.black45,
-            ),
+            const Icon(Icons.chevron_right, color: Colors.black45),
           ],
         ),
       ),
