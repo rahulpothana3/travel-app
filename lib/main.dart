@@ -42,7 +42,7 @@ class TravelBuddyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Travel Together',
+      title: 'Travico',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -706,34 +706,76 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
 }
 
 // ==================================================
-// WELCOME SCREEN
+// WELCOME SCREEN (TRAVICO ONBOARDING)
 // ==================================================
 
-class WelcomeScreen extends StatelessWidget {
+const Color travicoGreen = Color(0xFF0E5A3A);
+const Color travicoLime = Color(0xFF8CD13F);
+const Color travicoChip = Color(0xFFE3EBDD);
+const Color travicoBackground = Color(0xFFFBFBF6);
+
+class _OnboardingPage {
+  final String headline;
+  final String subtitle;
+
+  const _OnboardingPage(this.headline, this.subtitle);
+}
+
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
-  void openLogin(BuildContext context) {
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  final PageController pageController = PageController();
+  int currentPage = 0;
+
+  // Add your own illustrations per page later if you want.
+  static const List<_OnboardingPage> pages = [
+    _OnboardingPage(
+      'Your All-in-One Social\nTravel & Booking Platform',
+      'Discover destinations, book verified packages,\nand never travel alone again.',
+    ),
+    _OnboardingPage(
+      'Discover Amazing\nDestinations',
+      'Browse trips from trusted travel partners\nand find your next adventure.',
+    ),
+    _OnboardingPage(
+      'Meet Travel Buddies',
+      'Connect with people who love the same\nplaces and travel styles as you.',
+    ),
+    _OnboardingPage(
+      'Book With Confidence',
+      'Choose verified packages and keep all\nyour bookings in one place.',
+    ),
+  ];
+
+  @override
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
+  }
+
+  void openLogin() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 
-  void openRegister(BuildContext context) {
+  void openRegister() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const RegisterScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: travicoBackground,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -742,146 +784,238 @@ class WelcomeScreen extends StatelessWidget {
                 constraints: BoxConstraints(
                   minHeight: constraints.maxHeight,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 25,
-                    vertical: 18,
-                  ),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                      child: Column(
                         children: [
-                          Container(
-                            height: 45,
-                            width: 45,
-                            decoration: BoxDecoration(
-                              color: lightBlue,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: const Icon(
-                              Icons.explore,
-                              color: primaryBlue,
-                              size: 29,
-                            ),
-                          ),
-                          const SizedBox(width: 11),
-                          const Text(
-                            'Travel Together',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: darkNavy,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 25),
-                      const TravelWelcomeIllustration(),
-                      const SizedBox(height: 27),
-                      const Text(
-                        'Your Journey.\nYour People. Your World.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 29,
-                          fontWeight: FontWeight.bold,
-                          color: darkNavy,
-                          height: 1.25,
-                        ),
-                      ),
-                      const SizedBox(height: 13),
-                      const Text(
-                        'Discover amazing places, meet travel buddies '
-                        'and explore the world together. Your next '
-                        'adventure begins here!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.6,
-                          color: Color(0xFF718096),
-                        ),
-                      ),
-                      const SizedBox(height: 27),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 55,
-                        child: ElevatedButton(
-                          onPressed: () => openRegister(context),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryBlue,
-                            foregroundColor: Colors.white,
-                            elevation: 3,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          // Logo + Skip
+                          Stack(
+                            alignment: Alignment.center,
                             children: [
-                              Text(
-                                'Get Started',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                              Image.asset(
+                                'assets/images/travico_logo.png',
+                                height: 62,
+                                errorBuilder: (_, __, ___) => const Text(
+                                  'TRAVICO',
+                                  style: TextStyle(
+                                    color: travicoGreen,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 20,
+                                  ),
                                 ),
                               ),
-                              SizedBox(width: 10),
-                              Icon(Icons.arrow_forward),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: openLogin,
+                                  child: const Text(
+                                    'Skip',
+                                    style: TextStyle(
+                                      color: travicoGreen,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 13),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 53,
-                        child: OutlinedButton(
-                          onPressed: () => openLogin(context),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: primaryBlue,
-                            side: const BorderSide(
-                              color: primaryBlue,
-                              width: 1.4,
+                          const SizedBox(height: 14),
+
+                          // Welcome chip
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 8,
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                            decoration: BoxDecoration(
+                              color: travicoChip,
+                              borderRadius: BorderRadius.circular(30),
                             ),
-                          ),
-                          child: const Text(
-                            'I Already Have an Account - Login',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.shield_outlined,
-                            color: Color(0xFF23845B),
-                            size: 19,
-                          ),
-                          SizedBox(width: 7),
-                          Flexible(
-                            child: Text(
-                              'Discover. Connect. Travel Safely.',
-                              textAlign: TextAlign.center,
+                            child: const Text(
+                              'WELCOME TO TRAVICO',
                               style: TextStyle(
-                                color: Color(0xFF23845B),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                                color: darkNavy,
+                                fontSize: 14,
+                                letterSpacing: 0.3,
                               ),
                             ),
                           ),
+                          const SizedBox(height: 16),
+
+                          // Headline
+                          const Text(
+                            'Explore.',
+                            style: _headlineStyle,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                            ),
+                            color: travicoLime,
+                            child: const Text(
+                              'Connect.',
+                              style: _headlineStyle,
+                            ),
+                          ),
+                          const Text(
+                            'Travel.',
+                            style: _headlineStyle,
+                          ),
+                          const SizedBox(height: 18),
+
+                          // Illustration
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.asset(
+                              'assets/images/welcome_illustration.png',
+                              width: double.infinity,
+                              fit: BoxFit.fitWidth,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox(
+                                height: 200,
+                                child: Icon(
+                                  Icons.landscape,
+                                  size: 80,
+                                  color: travicoGreen,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+
+                          // Swipeable text
+                          SizedBox(
+                            height: 135,
+                            child: PageView.builder(
+                              controller: pageController,
+                              itemCount: pages.length,
+                              onPageChanged: (index) {
+                                setState(() => currentPage = index);
+                              },
+                              itemBuilder: (context, index) {
+                                final page = pages[index];
+
+                                return Column(
+                                  children: [
+                                    Text(
+                                      page.headline,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF0B3D2A),
+                                        height: 1.25,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      page.subtitle,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        height: 1.45,
+                                        color: Color(0xFF3A4A44),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+
+                          // Page dots
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(pages.length, (i) {
+                              final active = i == currentPage;
+
+                              return AnimatedContainer(
+                                duration:
+                                    const Duration(milliseconds: 200),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                height: 8,
+                                width: active ? 12 : 8,
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? travicoGreen
+                                      : const Color(0xFFB7C9BD),
+                                  borderRadius:
+                                      BorderRadius.circular(10),
+                                ),
+                              );
+                            }),
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Get Started
+                          SizedBox(
+                            width: double.infinity,
+                            height: 56,
+                            child: ElevatedButton(
+                              onPressed: openRegister,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: travicoGreen,
+                                foregroundColor: Colors.white,
+                                elevation: 2,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(30),
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Get Started',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10),
+                                  Icon(Icons.arrow_forward, size: 20),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+
+                          // Sign in
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'Already have an account?',
+                                style: TextStyle(color: darkNavy),
+                              ),
+                              GestureDetector(
+                                onTap: openLogin,
+                                child: const Padding(
+                                  padding: EdgeInsets.all(6),
+                                  child: Text(
+                                    'Sign In',
+                                    style: TextStyle(
+                                      color: travicoGreen,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -893,252 +1027,12 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-// ==================================================
-// TRAVEL ILLUSTRATION
-// ==================================================
-
-class TravelWelcomeIllustration extends StatelessWidget {
-  const TravelWelcomeIllustration({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 275,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFFEAF5FF),
-            Color(0xFFD5EAFE),
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 25,
-              right: 35,
-              child: Container(
-                height: 65,
-                width: 65,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFD98E),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            const Positioned(
-              top: 35,
-              left: 25,
-              child: Icon(
-                Icons.cloud,
-                color: Colors.white,
-                size: 48,
-              ),
-            ),
-            const Positioned(
-              top: 78,
-              right: 100,
-              child: Icon(
-                Icons.cloud,
-                color: Colors.white,
-                size: 35,
-              ),
-            ),
-            const Positioned(
-              top: 30,
-              left: 105,
-              child: Icon(
-                Icons.flight,
-                color: Color(0xFF3988C9),
-                size: 42,
-              ),
-            ),
-            Positioned(
-              bottom: 80,
-              left: -25,
-              child: Icon(
-                Icons.landscape,
-                size: 180,
-                color: Colors.white.withValues(alpha: 0.85),
-              ),
-            ),
-            const Positioned(
-              bottom: 65,
-              right: -30,
-              child: Icon(
-                Icons.landscape,
-                size: 185,
-                color: Color(0xFF80B5DF),
-              ),
-            ),
-            Positioned(
-              bottom: -55,
-              left: -25,
-              right: -25,
-              child: Container(
-                height: 125,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF7CC5B0),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(100),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 15,
-              left: 0,
-              right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _traveller(
-                    color: const Color(0xFFFFB98B),
-                    shirtColor: primaryBlue,
-                    bagColor: const Color(0xFFFFC857),
-                    height: 115,
-                  ),
-                  const SizedBox(width: 23),
-                  _traveller(
-                    color: const Color(0xFFD99B76),
-                    shirtColor: const Color(0xFFEF8D72),
-                    bagColor: const Color(0xFF345D88),
-                    height: 135,
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              right: 22,
-              bottom: 83,
-              child: Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.location_on,
-                  color: Color(0xFFEF765F),
-                  size: 25,
-                ),
-              ),
-            ),
-            Positioned(
-              left: 22,
-              bottom: 94,
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.public,
-                  color: Color(0xFF2786C5),
-                  size: 24,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _traveller({
-    required Color color,
-    required Color shirtColor,
-    required Color bagColor,
-    required double height,
-  }) {
-    return SizedBox(
-      height: height,
-      width: 65,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Container(
-            height: 35,
-            width: 35,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
-          ),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                height: 49,
-                width: 49,
-                decoration: BoxDecoration(
-                  color: shirtColor,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(18),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: -7,
-                top: 7,
-                child: Container(
-                  height: 36,
-                  width: 17,
-                  decoration: BoxDecoration(
-                    color: bagColor,
-                    borderRadius: BorderRadius.circular(7),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                height: 22,
-                width: 12,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF304B69),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-              const SizedBox(width: 7),
-              Container(
-                height: 22,
-                width: 12,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF304B69),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+const TextStyle _headlineStyle = TextStyle(
+  fontSize: 34,
+  fontWeight: FontWeight.bold,
+  color: Color(0xFF0B3D2A),
+  height: 1.2,
+);
 
 // ==================================================
 // LOGIN SCREEN
