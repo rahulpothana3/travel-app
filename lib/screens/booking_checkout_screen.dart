@@ -1,12 +1,11 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-const Color bookingBlue = Color(0xFF1769AA);
-const Color bookingLightBlue = Color(0xFFEAF4FF);
-const Color bookingNavy = Color(0xFF172D46);
-const Color bookingMuted = Color(0xFF718096);
+const Color bookingBlue = Color(0xFF087A45);
+const Color bookingLightBlue = Color(0xFFEAF5EC);
+const Color bookingNavy = Color(0xFF123D2B);
+const Color bookingMuted = Color(0xFF718477);
 
 class BookingCheckoutScreen extends StatefulWidget {
   final String packageId;
@@ -19,12 +18,10 @@ class BookingCheckoutScreen extends StatefulWidget {
   });
 
   @override
-  State<BookingCheckoutScreen> createState() =>
-      _BookingCheckoutScreenState();
+  State<BookingCheckoutScreen> createState() => _BookingCheckoutScreenState();
 }
 
-class _BookingCheckoutScreenState
-    extends State<BookingCheckoutScreen> {
+class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
   final formKey = GlobalKey<FormState>();
 
   final nameController = TextEditingController();
@@ -83,8 +80,7 @@ class _BookingCheckoutScreenState
 
     final selected = await showDatePicker(
       context: context,
-      initialDate: selectedTravelDate ??
-          today.add(const Duration(days: 7)),
+      initialDate: selectedTravelDate ?? today.add(const Duration(days: 7)),
       firstDate: DateTime(today.year, today.month, today.day),
       lastDate: today.add(const Duration(days: 730)),
       helpText: 'Select your travel date',
@@ -104,9 +100,7 @@ class _BookingCheckoutScreenState
 
     if (selectedTravelDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select your travel date.'),
-        ),
+        const SnackBar(content: Text('Please select your travel date.')),
       );
       return;
     }
@@ -115,9 +109,7 @@ class _BookingCheckoutScreenState
 
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please log in to continue.'),
-        ),
+        const SnackBar(content: Text('Please log in to continue.')),
       );
       return;
     }
@@ -129,13 +121,9 @@ class _BookingCheckoutScreenState
     try {
       final firestore = FirebaseFirestore.instance;
 
-      final userDoc = await firestore
-          .collection('users')
-          .doc(user.uid)
-          .get();
+      final userDoc = await firestore.collection('users').doc(user.uid).get();
 
-      if (!userDoc.exists ||
-          userDoc.data()?['accountType'] != 'traveller') {
+      if (!userDoc.exists || userDoc.data()?['accountType'] != 'traveller') {
         throw Exception('Only traveller accounts can make bookings.');
       }
 
@@ -144,11 +132,8 @@ class _BookingCheckoutScreenState
           .doc(widget.packageId)
           .get();
 
-      if (!packageDoc.exists ||
-          packageDoc.data()?['status'] != 'published') {
-        throw Exception(
-          'This travel package is no longer available.',
-        );
+      if (!packageDoc.exists || packageDoc.data()?['status'] != 'published') {
+        throw Exception('This travel package is no longer available.');
       }
 
       final currentPackage = packageDoc.data()!;
@@ -160,14 +145,10 @@ class _BookingCheckoutScreenState
           currentGroupSize is! num ||
           currentPrice <= 0 ||
           numberOfPeople > currentGroupSize.toInt()) {
-        throw Exception(
-          'The package details have changed. Please try again.',
-        );
+        throw Exception('The package details have changed. Please try again.');
       }
 
-
-      final partnerId =
-          currentPackage['partnerId']?.toString() ?? '';
+      final partnerId = currentPackage['partnerId']?.toString() ?? '';
 
       if (partnerId.isEmpty) {
         throw Exception('Travel partner information is missing.');
@@ -176,23 +157,18 @@ class _BookingCheckoutScreenState
       final bookingData = {
         'travellerId': user.uid,
         'packageId': widget.packageId,
-        'packageTitle':
-            currentPackage['title']?.toString() ?? '',
-        'destination':
-            currentPackage['destination']?.toString() ?? '',
+        'packageTitle': currentPackage['title']?.toString() ?? '',
+        'destination': currentPackage['destination']?.toString() ?? '',
         'partnerId': partnerId,
-        'businessName':
-            currentPackage['businessName']?.toString() ?? '',
+        'businessName': currentPackage['businessName']?.toString() ?? '',
         'travellerName': nameController.text.trim(),
         'travellerEmail': emailController.text.trim(),
         'travellerPhone': phoneController.text.trim(),
         'numberOfPeople': numberOfPeople,
         'travelDate': Timestamp.fromDate(selectedTravelDate!),
         'pricePerPerson': currentPrice.toDouble(),
-        'currency':
-            currentPackage['currency']?.toString() ?? 'INR',
-        'totalAmount':
-            currentPrice.toDouble() * numberOfPeople,
+        'currency': currentPackage['currency']?.toString() ?? 'INR',
+        'totalAmount': currentPrice.toDouble() * numberOfPeople,
         'status': 'pendingPayment',
         'paymentStatus': 'pending',
         'createdAt': FieldValue.serverTimestamp(),
@@ -248,13 +224,9 @@ class _BookingCheckoutScreenState
         isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Unable to save booking: $error',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to save booking: $error')));
     }
   }
 
@@ -274,20 +246,16 @@ class _BookingCheckoutScreenState
 
   @override
   Widget build(BuildContext context) {
-    final title =
-        widget.package['title']?.toString() ?? 'Travel Package';
+    final title = widget.package['title']?.toString() ?? 'Travel Package';
 
-    final destination =
-        widget.package['destination']?.toString() ?? '';
+    final destination = widget.package['destination']?.toString() ?? '';
 
-    final durationDays =
-        widget.package['durationDays']?.toString() ?? '0';
+    final durationDays = widget.package['durationDays']?.toString() ?? '0';
 
-    final durationNights =
-        widget.package['durationNights']?.toString() ?? '0';
+    final durationNights = widget.package['durationNights']?.toString() ?? '0';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F8FC),
+      backgroundColor: const Color(0xFFFAFBF7),
       appBar: AppBar(
         title: const Text('Book Your Trip'),
         backgroundColor: Colors.white,
@@ -331,9 +299,7 @@ class _BookingCheckoutScreenState
                   const SizedBox(height: 8),
                   Text(
                     '$durationDays Days / $durationNights Nights',
-                    style: const TextStyle(
-                      color: bookingMuted,
-                    ),
+                    style: const TextStyle(color: bookingMuted),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -360,16 +326,11 @@ class _BookingCheckoutScreenState
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: const Color(0xFFE5EDF5),
-                  ),
+                  border: Border.all(color: const Color(0xFFE2EBE3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.calendar_month,
-                      color: bookingBlue,
-                    ),
+                    const Icon(Icons.calendar_month, color: bookingBlue),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -418,10 +379,7 @@ class _BookingCheckoutScreenState
                         SizedBox(height: 4),
                         Text(
                           'Choose the total number of people.',
-                          style: TextStyle(
-                            color: bookingMuted,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: bookingMuted, fontSize: 12),
                         ),
                       ],
                     ),
@@ -464,10 +422,7 @@ class _BookingCheckoutScreenState
 
             Text(
               'Maximum group size: $maximumPeople people',
-              style: const TextStyle(
-                color: bookingMuted,
-                fontSize: 11,
-              ),
+              style: const TextStyle(color: bookingMuted, fontSize: 11),
             ),
 
             const SizedBox(height: 23),
@@ -526,8 +481,7 @@ class _BookingCheckoutScreenState
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
-                      if (value == null ||
-                          value.trim().length < 7) {
+                      if (value == null || value.trim().length < 7) {
                         return 'Enter a valid phone number';
                       }
                       return null;
@@ -554,16 +508,9 @@ class _BookingCheckoutScreenState
                     '$currencySymbol${pricePerPerson.toStringAsFixed(2)}',
                   ),
                   const SizedBox(height: 10),
-                  _priceRow(
-                    'Number of people',
-                    '$numberOfPeople',
-                  ),
+                  _priceRow('Number of people', '$numberOfPeople'),
                   const Divider(height: 24),
-                  _priceRow(
-                    'Total amount',
-                    formattedTotal,
-                    bold: true,
-                  ),
+                  _priceRow('Total amount', formattedTotal, bold: true),
                 ],
               ),
             ),
@@ -605,10 +552,7 @@ class _BookingCheckoutScreenState
             const Text(
               'Your booking is not confirmed until payment has been successfully completed and verified.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: bookingMuted,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: bookingMuted, fontSize: 11),
             ),
           ],
         ),
@@ -616,11 +560,7 @@ class _BookingCheckoutScreenState
     );
   }
 
-  Widget _priceRow(
-    String label,
-    String value, {
-    bool bold = false,
-  }) {
+  Widget _priceRow(String label, String value, {bool bold = false}) {
     return Row(
       children: [
         Expanded(

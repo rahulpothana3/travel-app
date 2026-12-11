@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -7,12 +6,10 @@ class AddTravelPackageScreen extends StatefulWidget {
   const AddTravelPackageScreen({super.key});
 
   @override
-  State<AddTravelPackageScreen> createState() =>
-      _AddTravelPackageScreenState();
+  State<AddTravelPackageScreen> createState() => _AddTravelPackageScreenState();
 }
 
-class _AddTravelPackageScreenState
-    extends State<AddTravelPackageScreen> {
+class _AddTravelPackageScreenState extends State<AddTravelPackageScreen> {
   final formKey = GlobalKey<FormState>();
 
   final titleController = TextEditingController();
@@ -97,9 +94,8 @@ class _AddTravelPackageScreenState
       businessName = profileDoc.data()?['businessName'] ?? '';
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$e')));
       }
     } finally {
       if (mounted) {
@@ -136,9 +132,7 @@ class _AddTravelPackageScreenState
 
     if (selectedCategory == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a package category.'),
-        ),
+        const SnackBar(content: Text('Please select a package category.')),
       );
       return;
     }
@@ -212,7 +206,7 @@ class _AddTravelPackageScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Travel package published successfully!'),
-          backgroundColor: Colors.green,
+          backgroundColor: Color(0xFF087A45),
         ),
       );
 
@@ -253,9 +247,7 @@ class _AddTravelPackageScreenState
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
     );
@@ -264,11 +256,11 @@ class _AddTravelPackageScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FC),
+      backgroundColor: const Color(0xFFFAFBF7),
       appBar: AppBar(
         title: const Text('Add Travel Package'),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF173B70),
+        foregroundColor: const Color(0xFF123D2B),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -282,7 +274,7 @@ class _AddTravelPackageScreenState
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F0FF),
+                        color: const Color(0xFFEAF5EC),
                         borderRadius: BorderRadius.circular(15),
                       ),
                       child: Column(
@@ -291,7 +283,7 @@ class _AddTravelPackageScreenState
                           const Icon(
                             Icons.card_travel,
                             size: 34,
-                            color: Color(0xFF2457A7),
+                            color: Color(0xFF087A45),
                           ),
                           const SizedBox(height: 10),
                           const Text(
@@ -299,7 +291,7 @@ class _AddTravelPackageScreenState
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF173B70),
+                              color: Color(0xFF123D2B),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -468,8 +460,9 @@ class _AddTravelPackageScreenState
                       label: 'Price Per Person',
                       controller: priceController,
                       icon: Icons.payments,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       validator: positiveNumberValidator,
                     ),
 
@@ -521,7 +514,7 @@ class _AddTravelPackageScreenState
                                 ),
                               ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2457A7),
+                          backgroundColor: const Color(0xFF087A45),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

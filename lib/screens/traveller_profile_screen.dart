@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,10 +5,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 
-const Color forestGreen = Color(0xFF155C9A);
-const Color softGreen = Color(0xFFE8F2FF);
-const Color pageBackground = Color(0xFFF1F6FD);
-const Color darkText = Color(0xFF152D4D);
+const Color forestGreen = Color(0xFF087A45);
+const Color softGreen = Color(0xFFEAF5EC);
+const Color pageBackground = Color(0xFFFAFBF7);
+const Color darkText = Color(0xFF123D2B);
 
 class TravellerProfileScreen extends StatelessWidget {
   const TravellerProfileScreen({super.key});
@@ -45,9 +44,8 @@ class TravellerProfileScreen extends StatelessWidget {
       await FirebaseAuth.instance.signOut();
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Logout failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Logout failed: $e')));
     }
   }
 
@@ -153,9 +151,8 @@ class TravellerProfileScreen extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => EditTravellerProfileScreen(
-                                profile: data,
-                              ),
+                              builder: (_) =>
+                                  EditTravellerProfileScreen(profile: data),
                             ),
                           );
                         },
@@ -216,7 +213,9 @@ class TravellerProfileScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.6,
-                          color: bio.isEmpty ? Colors.black45 : darkText,
+                          color: bio.isEmpty
+                              ? const Color(0xFF718477)
+                              : darkText,
                         ),
                       ),
                     ),
@@ -228,7 +227,7 @@ class TravellerProfileScreen extends StatelessWidget {
                           ? const Text(
                               'No travel interests added yet. Edit your profile to add some.',
                               style: TextStyle(
-                                color: Colors.black45,
+                                color: Color(0xFF718477),
                                 height: 1.5,
                               ),
                             )
@@ -264,7 +263,7 @@ class TravellerProfileScreen extends StatelessWidget {
                       'Travel Together • Explore Together, Travel Safely',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.grey.shade500,
+                        color: const Color(0xFF718477),
                         fontSize: 11,
                       ),
                     ),
@@ -346,8 +345,9 @@ class TravellerProfileScreen extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 53,
                       backgroundColor: softGreen,
-                      backgroundImage:
-                          validPhoto ? NetworkImage(photoUrl) : null,
+                      backgroundImage: validPhoto
+                          ? NetworkImage(photoUrl)
+                          : null,
                       child: !validPhoto
                           ? const Icon(
                               Icons.person,
@@ -383,32 +383,21 @@ class TravellerProfileScreen extends StatelessWidget {
                   ),
                   if (isVerified) ...[
                     const SizedBox(width: 6),
-                    const Icon(
-                      Icons.verified,
-                      color: forestGreen,
-                      size: 21,
-                    ),
+                    const Icon(Icons.verified, color: forestGreen, size: 21),
                   ],
                 ],
               ),
               const SizedBox(height: 5),
               Text(
                 email,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: Color(0xFF718477), fontSize: 13),
               ),
               if (city.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.location_on,
-                      color: forestGreen,
-                      size: 17,
-                    ),
+                    const Icon(Icons.location_on, color: forestGreen, size: 17),
                     Text(
                       city,
                       style: const TextStyle(
@@ -456,10 +445,7 @@ class TravellerProfileScreen extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 10,
-              color: Colors.black54,
-            ),
+            style: const TextStyle(fontSize: 10, color: Color(0xFF718477)),
           ),
         ],
       ),
@@ -531,9 +517,7 @@ class TravellerProfileScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isVerified
-                      ? 'Verified Traveller'
-                      : 'Verification Pending',
+                  isVerified ? 'Verified Traveller' : 'Verification Pending',
                   style: const TextStyle(
                     color: forestGreen,
                     fontSize: 16,
@@ -563,10 +547,7 @@ class TravellerProfileScreen extends StatelessWidget {
 class EditTravellerProfileScreen extends StatefulWidget {
   final Map<String, dynamic> profile;
 
-  const EditTravellerProfileScreen({
-    super.key,
-    required this.profile,
-  });
+  const EditTravellerProfileScreen({super.key, required this.profile});
 
   @override
   State<EditTravellerProfileScreen> createState() =>
@@ -622,7 +603,8 @@ class _EditTravellerProfileScreenState
     final currentUser = user;
 
     nameController = TextEditingController(
-      text: widget.profile['fullName']?.toString() ??
+      text:
+          widget.profile['fullName']?.toString() ??
           currentUser?.displayName ??
           '',
     );
@@ -635,9 +617,7 @@ class _EditTravellerProfileScreenState
       text: widget.profile['bio']?.toString() ?? '',
     );
 
-    emailController = TextEditingController(
-      text: currentUser?.email ?? '',
-    );
+    emailController = TextEditingController(text: currentUser?.email ?? '');
 
     final rawInterests = widget.profile['interests'];
     selectedInterests = rawInterests is List
@@ -653,9 +633,7 @@ class _EditTravellerProfileScreenState
       savedStyle = rawStyle.first.toString();
     }
 
-    travelStyle = travelStyles.contains(savedStyle)
-        ? savedStyle!
-        : 'Adventure';
+    travelStyle = travelStyles.contains(savedStyle) ? savedStyle! : 'Adventure';
   }
 
   @override
@@ -717,14 +695,14 @@ class _EditTravellerProfileScreenState
           .collection('users')
           .doc(currentUser.uid)
           .update({
-        'fullName': name,
-        'email': currentUser.email ?? '',
-        'city': city,
-        'bio': bioController.text.trim(),
-        'interests': selectedInterests,
-        'travelStyle': travelStyle,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+            'fullName': name,
+            'email': currentUser.email ?? '',
+            'city': city,
+            'bio': bioController.text.trim(),
+            'interests': selectedInterests,
+            'travelStyle': travelStyle,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
 
       await currentUser.updateDisplayName(name);
 
@@ -749,9 +727,7 @@ class _EditTravellerProfileScreenState
 
   void message(String text) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   Widget inputField(
@@ -802,7 +778,7 @@ class _EditTravellerProfileScreenState
           const SizedBox(height: 7),
           const Text(
             'Help fellow travellers get to know you.',
-            style: TextStyle(color: Colors.black54),
+            style: TextStyle(color: Color(0xFF718477)),
           ),
           const SizedBox(height: 22),
           _imagePickerTile(
@@ -862,10 +838,7 @@ class _EditTravellerProfileScreenState
                 ),
               ),
               items: travelStyles.map((style) {
-                return DropdownMenuItem(
-                  value: style,
-                  child: Text(style),
-                );
+                return DropdownMenuItem(value: style, child: Text(style));
               }).toList(),
               onChanged: (value) {
                 if (value != null) {
@@ -889,7 +862,7 @@ class _EditTravellerProfileScreenState
                   selectedColor: softGreen,
                   checkmarkColor: forestGreen,
                   side: BorderSide(
-                    color: selected ? forestGreen : Colors.black12,
+                    color: selected ? forestGreen : const Color(0xFFE2EBE3),
                   ),
                   onSelected: (value) {
                     setState(() {
@@ -982,10 +955,7 @@ class _EditTravellerProfileScreenState
                     color: softGreen,
                     borderRadius: BorderRadius.circular(12),
                     image: image != null
-                        ? DecorationImage(
-                            image: image,
-                            fit: BoxFit.cover,
-                          )
+                        ? DecorationImage(image: image, fit: BoxFit.cover)
                         : null,
                   ),
                   child: image == null
@@ -1003,11 +973,7 @@ class _EditTravellerProfileScreenState
                 backgroundColor: softGreen,
                 backgroundImage: image,
                 child: image == null
-                    ? const Icon(
-                        Icons.person,
-                        color: forestGreen,
-                        size: 36,
-                      )
+                    ? const Icon(Icons.person, color: forestGreen, size: 36)
                     : null,
               ),
             const SizedBox(width: 15),
@@ -1033,27 +999,21 @@ class _EditTravellerProfileScreenState
                     SizedBox(width: 5),
                     Text(
                       'Choose image',
-                      style: TextStyle(
-                        color: forestGreen,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: forestGreen, fontSize: 12),
                     ),
                   ],
                 ),
               ],
             ),
             const Spacer(),
-            const Icon(Icons.chevron_right, color: Colors.black45),
+            const Icon(Icons.chevron_right, color: Color(0xFF718477)),
           ],
         ),
       ),
     );
   }
 
-  Widget _editCard({
-    required String title,
-    required Widget child,
-  }) {
+  Widget _editCard({required String title, required Widget child}) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(

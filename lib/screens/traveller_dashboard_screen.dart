@@ -1,20 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'traveller_profile_screen.dart';
 import 'booking_checkout_screen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
+import 'package:firebase_auth/firebase_auth.dart';
 
 // --------------------------------------------------
 // TRAVEL TOGETHER - PREMIUM BLUE THEME
 // --------------------------------------------------
 
-const Color primaryBlue = Color(0xFF1769AA);
-const Color secondaryBlue = Color(0xFF398ED1);
-const Color lightBlue = Color(0xFFEAF4FF);
-const Color pageBackground = Color(0xFFF5F8FC);
-const Color darkNavy = Color(0xFF172D46);
-const Color mutedText = Color(0xFF718096);
+const Color primaryBlue = Color(0xFF087A45);
+const Color secondaryBlue = Color(0xFF123D2B);
+const Color lightBlue = Color(0xFFEAF5EC);
+const Color pageBackground = Color(0xFFFAFBF7);
+const Color darkNavy = Color(0xFF123D2B);
+const Color mutedText = Color(0xFF718477);
 
 // --------------------------------------------------
 // HOME SCREEN WITH RESPONSIVE NAVIGATION
@@ -73,8 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
       label: 'Explore',
     ),
     NavigationDestination(
-      icon: Icon(Icons.luggage_outlined),
-      selectedIcon: Icon(Icons.luggage, color: primaryBlue),
+      icon: Icon(Icons.calendar_month_outlined),
+      selectedIcon: Icon(Icons.calendar_month, color: primaryBlue),
       label: 'Bookings',
     ),
     NavigationDestination(
@@ -109,42 +110,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   destinations: const [
                     NavigationRailDestination(
                       icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(
-                        Icons.home,
-                        color: primaryBlue,
-                      ),
+                      selectedIcon: Icon(Icons.home, color: primaryBlue),
                       label: Text('Home'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.explore_outlined),
-                      selectedIcon: Icon(
-                        Icons.explore,
-                        color: primaryBlue,
-                      ),
+                      selectedIcon: Icon(Icons.explore, color: primaryBlue),
                       label: Text('Explore'),
                     ),
                     NavigationRailDestination(
-                      icon: Icon(Icons.luggage_outlined),
-                      selectedIcon: Icon(
-                        Icons.luggage,
-                        color: primaryBlue,
-                      ),
+                      icon: Icon(Icons.calendar_month_outlined),
+                      selectedIcon: Icon(Icons.luggage, color: primaryBlue),
                       label: Text('Bookings'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.people_outline),
-                      selectedIcon: Icon(
-                        Icons.people,
-                        color: primaryBlue,
-                      ),
+                      selectedIcon: Icon(Icons.people, color: primaryBlue),
                       label: Text('Connect'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.person_outline),
-                      selectedIcon: Icon(
-                        Icons.person,
-                        color: primaryBlue,
-                      ),
+                      selectedIcon: Icon(Icons.person, color: primaryBlue),
                       label: Text('Profile'),
                     ),
                   ],
@@ -152,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  color: Color(0xFFE8EEF5),
+                  color: Color(0xFFE2EBE3),
                 ),
                 Expanded(child: getCurrentScreen()),
               ],
@@ -174,8 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
             backgroundColor: Colors.white,
             indicatorColor: lightBlue,
             elevation: 8,
-            labelBehavior:
-                NavigationDestinationLabelBehavior.alwaysShow,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: destinations,
           );
         },
@@ -250,67 +235,24 @@ class HomeDashboard extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TRAVEL TOGETHER',
-                      style: TextStyle(
-                        color: primaryBlue,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
-                        fontSize: 12,
-                      ),
-                    ),
-                    SizedBox(height: 7),
-                    Text(
-                      'Explore the world 🌍',
-                      style: TextStyle(
-                        color: darkNavy,
-                        fontSize: 23,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Your next adventure starts here.',
-                      style: TextStyle(
-                        color: mutedText,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                height: 48,
-                width: 48,
-                decoration: BoxDecoration(
-                  color: lightBlue,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(
-                  Icons.notifications_none,
-                  color: primaryBlue,
-                  size: 27,
-                ),
-              ),
-            ],
+          const BrandHeader(),
+          const Text('Hello! 👋', style: TextStyle(color: darkNavy)),
+          const Text(
+            'Where do you\nwant to explore?',
+            style: TextStyle(
+              color: darkNavy,
+              fontSize: 25,
+              height: 1.2,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-
           const SizedBox(height: 24),
 
           InkWell(
             onTap: onExplore,
             borderRadius: BorderRadius.circular(16),
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 17,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 17),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
@@ -324,25 +266,15 @@ class HomeDashboard extends StatelessWidget {
               ),
               child: const Row(
                 children: [
-                  Icon(
-                    Icons.search,
-                    color: primaryBlue,
-                    size: 25,
-                  ),
+                  Icon(Icons.search, color: primaryBlue, size: 25),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Where do you want to go?',
-                      style: TextStyle(
-                        color: mutedText,
-                        fontSize: 14,
-                      ),
+                      'Search destinations, packages...',
+                      style: TextStyle(color: mutedText, fontSize: 14),
                     ),
                   ),
-                  Icon(
-                    Icons.tune,
-                    color: primaryBlue,
-                  ),
+                  Icon(Icons.tune, color: primaryBlue),
                 ],
               ),
             ),
@@ -385,10 +317,7 @@ class HomeDashboard extends StatelessWidget {
                 const SizedBox(height: 9),
                 const Text(
                   'Find your next journey and the people to share it with.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 13),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -399,15 +328,33 @@ class HomeDashboard extends StatelessWidget {
                   ),
                   child: const Text(
                     'Explore Trips',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
             ),
           ),
 
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              QuickAction(
+                icon: Icons.edit_calendar_outlined,
+                title: 'Create a Trip',
+                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Create a Trip is coming soon.'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              QuickAction(
+                icon: Icons.groups_outlined,
+                title: 'Find Travel Buddies',
+                onTap: onConnect,
+              ),
+            ],
+          ),
           const SizedBox(height: 25),
 
           SectionTitle(
@@ -426,13 +373,13 @@ class HomeDashboard extends StatelessWidget {
                   name: 'Goa',
                   subtitle: 'Beaches & fun',
                   icon: Icons.beach_access,
-                  color: Color(0xFFDAF0FF),
+                  color: Color(0xFFEAF5EC),
                 ),
                 DestinationCard(
                   name: 'Manali',
                   subtitle: 'Mountains',
                   icon: Icons.landscape,
-                  color: Color(0xFFE3EFFF),
+                  color: Color(0xFFEAF5EC),
                 ),
                 DestinationCard(
                   name: 'Jaipur',
@@ -444,7 +391,7 @@ class HomeDashboard extends StatelessWidget {
                   name: 'Kerala',
                   subtitle: 'Nature & backwaters',
                   icon: Icons.forest,
-                  color: Color(0xFFE1F3E7),
+                  color: Color(0xFFEAF5EC),
                 ),
               ],
             ),
@@ -459,33 +406,7 @@ class HomeDashboard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          const TripCard(
-            name: 'Explore the beauty of Manali',
-            location: 'Himachal Pradesh',
-            duration: '5 Days / 4 Nights',
-            price: '₹8,999',
-            icon: Icons.landscape,
-            tag: 'Mountain Escape',
-            color: Color(0xFFE5F0FF),
-          ),
-          const TripCard(
-            name: 'Discover Goa beaches',
-            location: 'Goa, India',
-            duration: '4 Days / 3 Nights',
-            price: '₹6,499',
-            icon: Icons.beach_access,
-            tag: 'Beach Holiday',
-            color: Color(0xFFFFF0E1),
-          ),
-          const TripCard(
-            name: 'Experience Kerala',
-            location: 'Kerala, India',
-            duration: '6 Days / 5 Nights',
-            price: '₹10,999',
-            icon: Icons.forest,
-            tag: 'Nature Escape',
-            color: Color(0xFFE3F5E9),
-          ),
+          const RecommendedPackages(),
 
           const SizedBox(height: 25),
 
@@ -500,9 +421,7 @@ class HomeDashboard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: const Color(0xFFE5EDF5),
-              ),
+              border: Border.all(color: const Color(0xFFE2EBE3)),
             ),
             child: Row(
               children: [
@@ -513,11 +432,7 @@ class HomeDashboard extends StatelessWidget {
                     color: lightBlue,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Icon(
-                    Icons.groups,
-                    color: primaryBlue,
-                    size: 30,
-                  ),
+                  child: const Icon(Icons.groups, color: primaryBlue, size: 30),
                 ),
                 const SizedBox(width: 14),
                 const Expanded(
@@ -535,10 +450,7 @@ class HomeDashboard extends StatelessWidget {
                       SizedBox(height: 5),
                       Text(
                         'Meet people travelling to the same destination.',
-                        style: TextStyle(
-                          color: mutedText,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: mutedText, fontSize: 12),
                       ),
                     ],
                   ),
@@ -560,22 +472,18 @@ class HomeDashboard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF5F0),
+              color: const Color(0xFFEAF5EC),
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.shield_outlined,
-                  color: Color(0xFF23845B),
-                  size: 29,
-                ),
+                Icon(Icons.shield_outlined, color: Color(0xFF087A45), size: 29),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Travel smart. Stay connected. Look out for each other.',
                     style: TextStyle(
-                      color: Color(0xFF28684E),
+                      color: Color(0xFF087A45),
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
@@ -622,11 +530,7 @@ class DestinationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(
-            icon,
-            size: 36,
-            color: primaryBlue,
-          ),
+          Icon(icon, size: 36, color: primaryBlue),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -641,10 +545,7 @@ class DestinationCard extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: mutedText,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: mutedText, fontSize: 11),
               ),
             ],
           ),
@@ -657,6 +558,72 @@ class DestinationCard extends StatelessWidget {
 // --------------------------------------------------
 // TRIP CARD
 // --------------------------------------------------
+
+
+class RecommendedPackages extends StatelessWidget {
+  const RecommendedPackages({super.key});
+
+  String _price(dynamic value, dynamic currency) {
+    final amount = value is num ? value.toStringAsFixed(0) : '—';
+    final code = currency?.toString() ?? 'INR';
+    final symbol = code == 'INR' ? '₹' : '$code ';
+    return '$symbol$amount';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('travel_packages')
+          .where('status', isEqualTo: 'published')
+          .limit(6)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const EmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: 'Packages unavailable',
+            subtitle: 'Please try again in a little while.',
+          );
+        }
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.all(22),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final packages = snapshot.data?.docs ?? [];
+        if (packages.isEmpty) {
+          return const EmptyState(
+            icon: Icons.luggage_outlined,
+            title: 'No trips published yet',
+            subtitle: 'New partner packages will appear here.',
+          );
+        }
+        return Column(
+          children: packages.map((doc) {
+            final data = doc.data();
+            final days = data['durationDays'] is num
+                ? (data['durationDays'] as num).toInt()
+                : 0;
+            final nights = data['durationNights'] is num
+                ? (data['durationNights'] as num).toInt()
+                : 0;
+            return TripCard(
+              name: data['title']?.toString() ?? 'Travel Package',
+              location: data['destination']?.toString() ?? '',
+              duration: '$days Days / $nights Nights',
+              price: _price(data['price'], data['currency']),
+              icon: Icons.landscape_outlined,
+              tag: data['category']?.toString() ?? 'Featured trip',
+              color: const Color(0xFFEAF5EC),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+}
 
 class TripCard extends StatelessWidget {
   final String name;
@@ -686,9 +653,7 @@ class TripCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFE8EEF5),
-        ),
+        border: Border.all(color: const Color(0xFFE2EBE3)),
       ),
       child: Row(
         children: [
@@ -699,11 +664,7 @@ class TripCard extends StatelessWidget {
               color: color,
               borderRadius: BorderRadius.circular(15),
             ),
-            child: Icon(
-              icon,
-              size: 42,
-              color: primaryBlue,
-            ),
+            child: Icon(icon, size: 42, color: primaryBlue),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -731,27 +692,17 @@ class TripCard extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   location,
-                  style: const TextStyle(
-                    color: mutedText,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: mutedText, fontSize: 11),
                 ),
                 const SizedBox(height: 5),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.schedule,
-                      color: mutedText,
-                      size: 13,
-                    ),
+                    const Icon(Icons.schedule, color: mutedText, size: 13),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         duration,
-                        style: const TextStyle(
-                          color: mutedText,
-                          fontSize: 10,
-                        ),
+                        style: const TextStyle(color: mutedText, fontSize: 10),
                       ),
                     ),
                     Text(
@@ -777,23 +728,19 @@ class TripCard extends StatelessWidget {
 // EXPLORE TRIPS SCREEN WITH WORKING SEARCH
 // --------------------------------------------------
 
-
 // --------------------------------------------------
 // EXPLORE TRIPS SCREEN - FIRESTORE PACKAGES
 // --------------------------------------------------
-
 
 class ExploreTripsScreen extends StatefulWidget {
   const ExploreTripsScreen({super.key});
 
   @override
-  State<ExploreTripsScreen> createState() =>
-      _ExploreTripsScreenState();
+  State<ExploreTripsScreen> createState() => _ExploreTripsScreenState();
 }
 
 class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
-  final TextEditingController searchController =
-      TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   final List<String> categories = [
     'All',
@@ -821,12 +768,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
     final amount = price is num ? price : 0;
     final currencyCode = currency?.toString() ?? 'INR';
 
-    final symbols = {
-      'INR': '₹',
-      'USD': '\$',
-      'EUR': '€',
-      'GBP': '£',
-    };
+    final symbols = {'INR': '₹', 'USD': '\$', 'EUR': '€', 'GBP': '£'};
 
     final symbol = symbols[currencyCode] ?? '$currencyCode ';
 
@@ -840,42 +782,33 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
     return '$dayCount Days / $nightCount Nights';
   }
 
-  void showPackageDetails(
-    BuildContext context,
-    Map<String, dynamic> package,
-  ) {
+  void showPackageDetails(BuildContext context, Map<String, dynamic> package) {
     final title = package['title']?.toString() ?? 'Travel Package';
-    final destination =
-        package['destination']?.toString() ?? '';
-    final description =
-        package['description']?.toString() ?? '';
+    final destination = package['destination']?.toString() ?? '';
+    final description = package['description']?.toString() ?? '';
     final businessName =
         package['businessName']?.toString() ?? 'Travel Partner';
     final category = package['category']?.toString() ?? 'Other';
 
-    final price = formatPrice(
-      package['price'],
-      package['currency'],
-    );
+    final price = formatPrice(package['price'], package['currency']);
 
     final duration = formatDuration(
       package['durationDays'],
       package['durationNights'],
     );
 
-    final groupSize =
-        package['groupSize']?.toString() ?? 'Not specified';
+    final groupSize = package['groupSize']?.toString() ?? 'Not specified';
 
     final inclusions = package['inclusions'] is List
         ? (package['inclusions'] as List)
-            .map((item) => item.toString())
-            .toList()
+              .map((item) => item.toString())
+              .toList()
         : <String>[];
 
     final exclusions = package['exclusions'] is List
         ? (package['exclusions'] as List)
-            .map((item) => item.toString())
-            .toList()
+              .map((item) => item.toString())
+              .toList()
         : <String>[];
 
     showModalBottomSheet(
@@ -883,9 +816,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -899,7 +830,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                     height: 5,
                     width: 45,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: const Color(0xFF718477),
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
@@ -920,18 +851,12 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
 
                 Row(
                   children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      color: primaryBlue,
-                    ),
+                    const Icon(Icons.location_on_outlined, color: primaryBlue),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         destination,
-                        style: const TextStyle(
-                          color: mutedText,
-                          fontSize: 14,
-                        ),
+                        style: const TextStyle(color: mutedText, fontSize: 14),
                       ),
                     ),
                   ],
@@ -970,10 +895,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
 
                 Text(
                   businessName,
-                  style: const TextStyle(
-                    color: mutedText,
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(color: mutedText, fontSize: 14),
                 ),
 
                 const SizedBox(height: 20),
@@ -993,10 +915,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                   description.isEmpty
                       ? 'No description provided.'
                       : description,
-                  style: const TextStyle(
-                    color: mutedText,
-                    height: 1.5,
-                  ),
+                  style: const TextStyle(color: mutedText, height: 1.5),
                 ),
 
                 if (inclusions.isNotEmpty) ...[
@@ -1021,7 +940,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                         children: [
                           const Icon(
                             Icons.check_circle_outline,
-                            color: Color(0xFF23845B),
+                            color: Color(0xFF087A45),
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -1072,12 +991,10 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      final packageId =
-                          package['packageId']?.toString() ?? '';
+                      final packageId = package['packageId']?.toString() ?? '';
 
                       if (packageId.isEmpty) {
-                        ScaffoldMessenger.of(this.context)
-                            .showSnackBar(
+                        ScaffoldMessenger.of(this.context).showSnackBar(
                           const SnackBar(
                             content: Text(
                               'Package ID is missing. Please try again.',
@@ -1094,8 +1011,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                       Navigator.push(
                         this.context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              BookingCheckoutScreen(
+                          builder: (context) => BookingCheckoutScreen(
                             packageId: packageId,
                             package: package,
                           ),
@@ -1126,10 +1042,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: mutedText,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: mutedText, fontSize: 13),
             ),
           ),
           Text(
@@ -1186,10 +1099,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                     Text(
                       '${snapshot.error}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: mutedText,
-                        fontSize: 12,
-                      ),
+                      style: const TextStyle(color: mutedText, fontSize: 12),
                     ),
                   ],
                 ),
@@ -1199,9 +1109,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
 
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: primaryBlue,
-              ),
+              child: CircularProgressIndicator(color: primaryBlue),
             );
           }
 
@@ -1210,24 +1118,20 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
           final filteredPackages = allPackages.where((document) {
             final package = document.data();
 
-            final category =
-                package['category']?.toString() ?? '';
+            final category = package['category']?.toString() ?? '';
 
-            final title =
-                package['title']?.toString() ?? '';
+            final title = package['title']?.toString() ?? '';
 
-            final destination =
-                package['destination']?.toString() ?? '';
+            final destination = package['destination']?.toString() ?? '';
 
-            final businessName =
-                package['businessName']?.toString() ?? '';
+            final businessName = package['businessName']?.toString() ?? '';
 
             final matchesCategory =
                 selectedCategory == 'All' ||
-                category.toLowerCase() ==
-                    selectedCategory.toLowerCase();
+                category.toLowerCase() == selectedCategory.toLowerCase();
 
-            final matchesSearch = query.isEmpty ||
+            final matchesSearch =
+                query.isEmpty ||
                 title.toLowerCase().contains(query) ||
                 destination.toLowerCase().contains(query) ||
                 category.toLowerCase().contains(query) ||
@@ -1239,6 +1143,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
           return ListView(
             padding: const EdgeInsets.all(18),
             children: [
+              const BrandHeader(),
               const Text(
                 'Explore Trips',
                 style: TextStyle(
@@ -1262,16 +1167,11 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(15),
-                  border: Border.all(
-                    color: const Color(0xFFE5EDF5),
-                  ),
+                  border: Border.all(color: const Color(0xFFE2EBE3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.search,
-                      color: primaryBlue,
-                    ),
+                    const Icon(Icons.search, color: primaryBlue),
 
                     const SizedBox(width: 10),
 
@@ -1299,10 +1199,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                             searchQuery = '';
                           });
                         },
-                        icon: const Icon(
-                          Icons.close,
-                          color: mutedText,
-                        ),
+                        icon: const Icon(Icons.close, color: mutedText),
                       ),
                   ],
                 ),
@@ -1321,27 +1218,29 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
 
               const SizedBox(height: 12),
 
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: categories.map((category) {
-                  return ChoiceChip(
-                    label: Text(category),
-                    selected: selectedCategory == category,
-                    selectedColor: lightBlue,
-                    onSelected: (_) {
-                      setState(() {
-                        selectedCategory = category;
-                      });
-                    },
-                    labelStyle: TextStyle(
-                      color: selectedCategory == category
-                          ? primaryBlue
-                          : darkNavy,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  );
-                }).toList(),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: categories.map((category) {
+                    final selected = selectedCategory == category;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: selected,
+                        selectedColor: primaryBlue,
+                        backgroundColor: Colors.white,
+                        checkmarkColor: Colors.white,
+                        shape: const StadiumBorder(),
+                        onSelected: (_) =>
+                            setState(() => selectedCategory = category),
+                        labelStyle: TextStyle(
+                          color: selected ? Colors.white : darkNavy,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
 
               const SizedBox(height: 22),
@@ -1361,10 +1260,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
 
               Text(
                 '${filteredPackages.length} packages available',
-                style: const TextStyle(
-                  color: mutedText,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: mutedText, fontSize: 12),
               ),
 
               const SizedBox(height: 13),
@@ -1384,37 +1280,27 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
                   final package = document.data();
 
                   return PublishedPackageCard(
-                    title: package['title']?.toString() ??
-                        'Travel Package',
+                    title: package['title']?.toString() ?? 'Travel Package',
 
-                    destination:
-                        package['destination']?.toString() ?? '',
+                    destination: package['destination']?.toString() ?? '',
 
-                    category:
-                        package['category']?.toString() ?? 'Other',
+                    category: package['category']?.toString() ?? 'Other',
 
                     duration: formatDuration(
                       package['durationDays'],
                       package['durationNights'],
                     ),
 
-                    price: formatPrice(
-                      package['price'],
-                      package['currency'],
-                    ),
+                    price: formatPrice(package['price'], package['currency']),
 
                     businessName:
-                        package['businessName']?.toString() ??
-                            'Travel Partner',
+                        package['businessName']?.toString() ?? 'Travel Partner',
 
                     onTap: () {
-                      showPackageDetails(
-                        context,
-                        {
-                          ...package,
-                          'packageId': document.id,
-                        },
-                      );
+                      showPackageDetails(context, {
+                        ...package,
+                        'packageId': document.id,
+                      });
                     },
                   );
                 }),
@@ -1457,9 +1343,7 @@ class PublishedPackageCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFE8EEF5),
-        ),
+        border: Border.all(color: const Color(0xFFE2EBE3)),
       ),
       child: InkWell(
         onTap: onTap,
@@ -1527,20 +1411,14 @@ class PublishedPackageCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       duration,
-                      style: const TextStyle(
-                        color: mutedText,
-                        fontSize: 10,
-                      ),
+                      style: const TextStyle(color: mutedText, fontSize: 10),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       'By $businessName',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: mutedText,
-                        fontSize: 10,
-                      ),
+                      style: const TextStyle(color: mutedText, fontSize: 10),
                     ),
                     const SizedBox(height: 7),
                     Row(
@@ -1555,10 +1433,18 @@ class PublishedPackageCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const Icon(
-                          Icons.arrow_forward_ios,
-                          color: primaryBlue,
-                          size: 14,
+                        ElevatedButton(
+                          onPressed: onTap,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryBlue,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(0, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          child: const Text(
+                            'View Details',
+                            style: TextStyle(fontSize: 11),
+                          ),
                         ),
                       ],
                     ),
@@ -1573,11 +1459,9 @@ class PublishedPackageCard extends StatelessWidget {
   }
 }
 
-
 // --------------------------------------------------
 // BOOKINGS SCREEN
 // --------------------------------------------------
-
 
 class BookingsScreen extends StatelessWidget {
   const BookingsScreen({super.key});
@@ -1610,9 +1494,7 @@ class BookingsScreen extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      return const Center(
-        child: Text('Please log in to view your bookings.'),
-      );
+      return const Center(child: Text('Please log in to view your bookings.'));
     }
 
     return SafeArea(
@@ -1623,15 +1505,11 @@ class BookingsScreen extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Unable to load your bookings.'),
-            );
+            return const Center(child: Text('Unable to load your bookings.'));
           }
 
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final bookings = snapshot.data?.docs ?? [];
@@ -1640,12 +1518,8 @@ class BookingsScreen extends StatelessWidget {
             final aDate = a.data()['createdAt'];
             final bDate = b.data()['createdAt'];
 
-            final aTime = aDate is Timestamp
-                ? aDate.millisecondsSinceEpoch
-                : 0;
-            final bTime = bDate is Timestamp
-                ? bDate.millisecondsSinceEpoch
-                : 0;
+            final aTime = aDate is Timestamp ? aDate.millisecondsSinceEpoch : 0;
+            final bTime = bDate is Timestamp ? bDate.millisecondsSinceEpoch : 0;
 
             return bTime.compareTo(aTime);
           });
@@ -1653,6 +1527,7 @@ class BookingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              const BrandHeader(),
               const Text(
                 'My Bookings',
                 style: TextStyle(
@@ -1700,8 +1575,7 @@ class BookingsScreen extends StatelessWidget {
                       const EmptyState(
                         icon: Icons.luggage_outlined,
                         title: 'No bookings yet',
-                        subtitle:
-                            'Your saved bookings will appear here.',
+                        subtitle: 'Your saved bookings will appear here.',
                       )
                     else
                       ...bookings.map((document) {
@@ -1724,11 +1598,9 @@ class BookingsScreen extends StatelessWidget {
                           margin: const EdgeInsets.only(bottom: 14),
                           padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F8FF),
+                            color: const Color(0xFFFAFBF7),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFFE0E9F8),
-                            ),
+                            border: Border.all(color: const Color(0xFFEAF5EC)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1762,10 +1634,7 @@ class BookingsScreen extends StatelessWidget {
                               _bookingInfo(
                                 Icons.payments_outlined,
                                 'Total amount',
-                                formatAmount(
-                                  booking['totalAmount'],
-                                  currency,
-                                ),
+                                formatAmount(booking['totalAmount'], currency),
                               ),
                               _bookingInfo(
                                 Icons.info_outline,
@@ -1832,18 +1701,24 @@ class BookingsScreen extends StatelessWidget {
           Icon(icon, size: 18, color: primaryBlue),
           const SizedBox(width: 9),
           Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(color: mutedText),
-            ),
+            child: Text(label, style: const TextStyle(color: mutedText)),
           ),
           Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                color: darkNavy,
-                fontWeight: FontWeight.w600,
+            child: Container(
+              padding: label.endsWith('status')
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 3)
+                  : EdgeInsets.zero,
+              decoration: BoxDecoration(
+                color: label.endsWith('status') ? lightBlue : null,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: const TextStyle(
+                  color: darkNavy,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -1852,7 +1727,6 @@ class BookingsScreen extends StatelessWidget {
     );
   }
 }
-
 
 // --------------------------------------------------
 // CONNECT SCREEN
@@ -1867,6 +1741,7 @@ class ConnectScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
+          const BrandHeader(),
           const Text(
             'Travel Community',
             style: TextStyle(
@@ -1893,11 +1768,7 @@ class ConnectScreen extends StatelessWidget {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.people_alt,
-                  color: Colors.white,
-                  size: 37,
-                ),
+                Icon(Icons.people_alt, color: Colors.white, size: 37),
                 SizedBox(height: 12),
                 Text(
                   'Your next travel buddy is waiting!',
@@ -1930,35 +1801,45 @@ class ConnectScreen extends StatelessWidget {
 
           const FeatureTile(
             icon: Icons.person_search,
-            title: 'Find Travel Buddies',
+            title: '1. Find Travel Buddies',
             subtitle:
-                'Discover travellers heading to your destination.',
+                'Find people travelling to your destination on similar dates.',
           ),
           const FeatureTile(
             icon: Icons.groups,
-            title: 'Public Travel Groups',
-            subtitle:
-                'Join groups and plan journeys together.',
+            title: '2. Public Travel Groups',
+            subtitle: 'Join groups for weekend trips, trekking and adventures.',
           ),
           const FeatureTile(
             icon: Icons.woman,
-            title: 'Women Travellers',
-            subtitle:
-                'Discover women-focused travel communities.',
+            title: '3. Women Travellers',
+            subtitle: 'Women-focused communities and group trips.',
+          ),
+          const FeatureTile(
+            icon: Icons.hiking,
+            title: '4. Solo Travellers',
+            subtitle: 'Connect with backpackers and independent explorers.',
+          ),
+          const FeatureTile(
+            icon: Icons.family_restroom,
+            title: '5. Family Travel Communities',
+            subtitle: 'Families planning similar destinations.',
+          ),
+          const FeatureTile(
+            icon: Icons.landscape,
+            title: '6. Adventure Communities',
+            subtitle: 'Camping, biking, hiking and rafting enthusiasts.',
           ),
           const FeatureTile(
             icon: Icons.chat_bubble_outline,
             title: 'Private Chats',
-            subtitle:
-                'Chat with your travel connections.',
+            subtitle: 'Chat with your travel connections.',
           ),
           const FeatureTile(
             icon: Icons.person_add_alt_1,
             title: 'Connection Requests',
-            subtitle:
-                'Manage invitations from other travellers.',
+            subtitle: 'Manage invitations from other travellers.',
           ),
-
           const SizedBox(height: 18),
 
           Container(
@@ -1978,10 +1859,7 @@ class ConnectScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Connect thoughtfully. Check traveller profiles and use safety features when meeting new people.',
-                    style: TextStyle(
-                      color: darkNavy,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: darkNavy, fontSize: 12),
                   ),
                 ),
               ],
@@ -2017,9 +1895,7 @@ class FeatureTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFE8EEF5),
-        ),
+        border: Border.all(color: const Color(0xFFE2EBE3)),
       ),
       child: Row(
         children: [
@@ -2030,11 +1906,7 @@ class FeatureTile extends StatelessWidget {
               color: lightBlue,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(
-              icon,
-              color: primaryBlue,
-              size: 24,
-            ),
+            child: Icon(icon, color: primaryBlue, size: 24),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -2052,19 +1924,12 @@ class FeatureTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: mutedText,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: mutedText, fontSize: 11),
                 ),
               ],
             ),
           ),
-          const Icon(
-            Icons.arrow_forward_ios,
-            color: mutedText,
-            size: 15,
-          ),
+          const Icon(Icons.arrow_forward_ios, color: mutedText, size: 15),
         ],
       ),
     );
@@ -2093,11 +1958,7 @@ class EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 22),
       child: Column(
         children: [
-          Icon(
-            icon,
-            size: 52,
-            color: secondaryBlue,
-          ),
+          Icon(icon, size: 52, color: secondaryBlue),
           const SizedBox(height: 12),
           Text(
             title,
@@ -2112,12 +1973,61 @@ class EmptyState extends StatelessWidget {
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: mutedText,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: mutedText, fontSize: 12),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class BrandHeader extends StatelessWidget {
+  const BrandHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        children: [
+          Image.asset('assets/images/travico_logo.png', height: 48),
+          const Spacer(),
+          const Icon(Icons.notifications_none, color: primaryBlue),
+        ],
+      ),
+    );
+  }
+}
+
+class QuickAction extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  const QuickAction({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: OutlinedButton.icon(
+        onPressed: onTap,
+        icon: Icon(icon, size: 20),
+        label: Text(title, style: const TextStyle(fontSize: 11)),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: darkNavy,
+          backgroundColor: Colors.white,
+          minimumSize: const Size(0, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          side: const BorderSide(color: Color(0xFFE2EBE3)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
       ),
     );
   }

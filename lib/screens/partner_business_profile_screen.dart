@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -94,9 +93,9 @@ class _PartnerBusinessProfileScreenState
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load profile: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not load profile: $e')));
       }
     } finally {
       if (mounted) {
@@ -121,9 +120,7 @@ class _PartnerBusinessProfileScreenState
 
     if (selectedCategory == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a business category.'),
-        ),
+        const SnackBar(content: Text('Please select a business category.')),
       );
       return;
     }
@@ -180,10 +177,7 @@ class _PartnerBusinessProfileScreenState
         profileData['createdAt'] = FieldValue.serverTimestamp();
       }
 
-      await profileReference.set(
-        profileData,
-        SetOptions(merge: true),
-      );
+      await profileReference.set(profileData, SetOptions(merge: true));
 
       if (!mounted) return;
 
@@ -194,7 +188,7 @@ class _PartnerBusinessProfileScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Business profile saved successfully!'),
-          backgroundColor: Colors.green,
+          backgroundColor: Color(0xFF087A45),
         ),
       );
 
@@ -235,9 +229,7 @@ class _PartnerBusinessProfileScreenState
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
     );
@@ -246,11 +238,11 @@ class _PartnerBusinessProfileScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FC),
+      backgroundColor: const Color(0xFFFAFBF7),
       appBar: AppBar(
         title: const Text('Business Profile'),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF173B70),
+        foregroundColor: const Color(0xFF123D2B),
         elevation: 0,
       ),
       body: isLoading
@@ -266,7 +258,7 @@ class _PartnerBusinessProfileScreenState
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F0FF),
+                        color: const Color(0xFFEAF5EC),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -275,7 +267,7 @@ class _PartnerBusinessProfileScreenState
                           const Icon(
                             Icons.business,
                             size: 36,
-                            color: Color(0xFF2457A7),
+                            color: Color(0xFF087A45),
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -285,7 +277,7 @@ class _PartnerBusinessProfileScreenState
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF173B70),
+                              color: Color(0xFF123D2B),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -335,7 +327,7 @@ class _PartnerBusinessProfileScreenState
                       keyboardType: TextInputType.phone,
                     ),
 
-                   DropdownButtonFormField<String>(
+                    DropdownButtonFormField<String>(
                       initialValue: selectedCategory,
                       decoration: InputDecoration(
                         labelText: 'Business Category',
@@ -401,7 +393,7 @@ class _PartnerBusinessProfileScreenState
                       child: ElevatedButton(
                         onPressed: isSaving ? null : saveBusinessProfile,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2457A7),
+                          backgroundColor: const Color(0xFF087A45),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

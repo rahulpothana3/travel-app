@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,27 +11,21 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
   void openBusinessProfile(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const PartnerBusinessProfileScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const PartnerBusinessProfileScreen()),
     );
   }
 
   void openAddPackage(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const AddTravelPackageScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const AddTravelPackageScreen()),
     );
   }
 
   void openManagePackages(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const ManageTravelPackagesScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const ManageTravelPackagesScreen()),
     );
   }
 
@@ -41,11 +34,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      return const Scaffold(
-        body: Center(
-          child: Text('Please log in again.'),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text('Please log in again.')));
     }
 
     final profileStream = FirebaseFirestore.instance
@@ -54,14 +43,14 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
         .snapshots();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FC),
+      backgroundColor: const Color(0xFFFAFBF7),
       appBar: AppBar(
         title: const Text(
           'Partner Dashboard',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF173B70),
+        foregroundColor: const Color(0xFF123D2B),
         elevation: 0,
         actions: [
           IconButton(
@@ -72,9 +61,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                 context: context,
                 builder: (dialogContext) => AlertDialog(
                   title: const Text('Logout'),
-                  content: const Text(
-                    'Are you sure you want to log out?',
-                  ),
+                  content: const Text('Are you sure you want to log out?'),
                   actions: [
                     TextButton(
                       onPressed: () {
@@ -109,9 +96,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
           }
 
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final profileData = snapshot.data?.data();
@@ -134,10 +119,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFF173B70),
-                        Color(0xFF3979CE),
-                      ],
+                      colors: [Color(0xFF123D2B), Color(0xFF087A45)],
                     ),
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -169,10 +151,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       const Text(
                         'Manage your travel business and grow with Travel Together.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontSize: 14, color: Colors.white),
                       ),
                     ],
                   ),
@@ -185,7 +164,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF173B70),
+                    color: Color(0xFF123D2B),
                   ),
                 ),
 
@@ -200,7 +179,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: profileCompleted
-                          ? Colors.green.shade200
+                          ? const Color(0xFF087A45)
                           : Colors.orange.shade200,
                     ),
                   ),
@@ -214,7 +193,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                                 ? Icons.check_circle
                                 : Icons.warning_amber_rounded,
                             color: profileCompleted
-                                ? Colors.green
+                                ? const Color(0xFF087A45)
                                 : Colors.orange,
                             size: 28,
                           ),
@@ -238,7 +217,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                             ? 'Your business details are saved. You can edit them whenever needed.'
                             : 'Complete your business details to unlock travel package creation.',
                         style: const TextStyle(
-                          color: Colors.black54,
+                          color: Color(0xFF718477),
                           height: 1.5,
                         ),
                       ),
@@ -247,12 +226,9 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                         width: double.infinity,
                         height: 48,
                         child: ElevatedButton.icon(
-                          onPressed: () =>
-                              openBusinessProfile(context),
+                          onPressed: () => openBusinessProfile(context),
                           icon: Icon(
-                            profileCompleted
-                                ? Icons.edit
-                                : Icons.business,
+                            profileCompleted ? Icons.edit : Icons.business,
                           ),
                           label: Text(
                             profileCompleted
@@ -260,7 +236,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                                 : 'Complete Business Profile',
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2457A7),
+                            backgroundColor: const Color(0xFF087A45),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -279,7 +255,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF173B70),
+                    color: Color(0xFF123D2B),
                   ),
                 ),
 
@@ -301,8 +277,8 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                             : Icons.lock_outline,
                         size: 42,
                         color: profileCompleted
-                            ? const Color(0xFF2457A7)
-                            : Colors.grey,
+                            ? const Color(0xFF087A45)
+                            : const Color(0xFF718477),
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -321,7 +297,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                             : 'Please complete your Business Profile first. Package creation will unlock automatically.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Colors.black54,
+                          color: Color(0xFF718477),
                           height: 1.5,
                         ),
                       ),
@@ -335,11 +311,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                           onPressed: profileCompleted
                               ? () => openAddPackage(context)
                               : () => openBusinessProfile(context),
-                          icon: Icon(
-                            profileCompleted
-                                ? Icons.add
-                                : Icons.lock,
-                          ),
+                          icon: Icon(profileCompleted ? Icons.add : Icons.lock),
                           label: Text(
                             profileCompleted
                                 ? 'Add Travel Package'
@@ -347,8 +319,8 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: profileCompleted
-                                ? const Color(0xFF2457A7)
-                                : Colors.grey.shade400,
+                                ? const Color(0xFF087A45)
+                                : const Color(0xFF718477),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -367,9 +339,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                           onPressed: profileCompleted
                               ? () => openManagePackages(context)
                               : null,
-                          icon: const Icon(
-                            Icons.inventory_2_outlined,
-                          ),
+                          icon: const Icon(Icons.inventory_2_outlined),
                           label: const Text('Manage My Packages'),
                         ),
                       ),
@@ -382,10 +352,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                 const Center(
                   child: Text(
                     'Travel Together • Partner Portal',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Color(0xFF718477), fontSize: 12),
                   ),
                 ),
               ],
@@ -405,9 +372,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
   const ManageTravelPackagesScreen({super.key});
 
   String formatPrice(dynamic price, dynamic currency) {
-    final amount = price is num
-        ? price.toStringAsFixed(2)
-        : '0.00';
+    final amount = price is num ? price.toStringAsFixed(2) : '0.00';
 
     return '${currency ?? 'INR'} $amount';
   }
@@ -421,11 +386,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      return const Scaffold(
-        body: Center(
-          child: Text('Please log in again.'),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text('Please log in again.')));
     }
 
     final packagesStream = FirebaseFirestore.instance
@@ -434,29 +395,25 @@ class ManageTravelPackagesScreen extends StatelessWidget {
         .snapshots();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FC),
+      backgroundColor: const Color(0xFFFAFBF7),
       appBar: AppBar(
         title: const Text(
           'Manage Packages',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF173B70),
+        foregroundColor: const Color(0xFF123D2B),
         elevation: 0,
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: packagesStream,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Unable to load your packages.'),
-            );
+            return const Center(child: Text('Unable to load your packages.'));
           }
 
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final packages = snapshot.data?.docs.toList() ?? [];
@@ -465,21 +422,15 @@ class ManageTravelPackagesScreen extends StatelessWidget {
             final aDate = a.data()['createdAt'];
             final bDate = b.data()['createdAt'];
 
-            final aTime = aDate is Timestamp
-                ? aDate.millisecondsSinceEpoch
-                : 0;
+            final aTime = aDate is Timestamp ? aDate.millisecondsSinceEpoch : 0;
 
-            final bTime = bDate is Timestamp
-                ? bDate.millisecondsSinceEpoch
-                : 0;
+            final bTime = bDate is Timestamp ? bDate.millisecondsSinceEpoch : 0;
 
             return bTime.compareTo(aTime);
           });
 
           final publishedCount = packages
-              .where(
-                (doc) => doc.data()['status'] == 'published',
-              )
+              .where((doc) => doc.data()['status'] == 'published')
               .length;
 
           return ListView(
@@ -490,10 +441,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF173B70),
-                      Color(0xFF3979CE),
-                    ],
+                    colors: [Color(0xFF123D2B), Color(0xFF087A45)],
                   ),
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -521,9 +469,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                           Text(
                             '${packages.length} Total Packages  •  '
                             '$publishedCount Published',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                            ),
+                            style: const TextStyle(color: Colors.white70),
                           ),
                         ],
                       ),
@@ -537,7 +483,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
               const Text(
                 'Your Packages',
                 style: TextStyle(
-                  color: Color(0xFF173B70),
+                  color: Color(0xFF123D2B),
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -558,7 +504,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                       Icon(
                         Icons.luggage_outlined,
                         size: 55,
-                        color: Colors.grey,
+                        color: Color(0xFF718477),
                       ),
                       SizedBox(height: 14),
                       Text(
@@ -566,16 +512,14 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF173B70),
+                          color: Color(0xFF123D2B),
                         ),
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Your travel packages will appear here after you create them.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.black54,
-                        ),
+                        style: TextStyle(color: Color(0xFF718477)),
                       ),
                     ],
                   ),
@@ -584,8 +528,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                 ...packages.map((document) {
                   final package = document.data();
 
-                  final isPublished =
-                      package['status'] == 'published';
+                  final isPublished = package['status'] == 'published';
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 15),
@@ -593,23 +536,20 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFFE5EAF2),
-                      ),
+                      border: Border.all(color: const Color(0xFFE2EBE3)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const CircleAvatar(
                               radius: 23,
-                              backgroundColor: Color(0xFFEAF1FF),
+                              backgroundColor: Color(0xFFEAF5EC),
                               child: Icon(
                                 Icons.card_travel,
-                                color: Color(0xFF2457A7),
+                                color: Color(0xFF087A45),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -620,7 +560,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF173B70),
+                                  color: Color(0xFF123D2B),
                                 ),
                               ),
                             ),
@@ -629,7 +569,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                                   ? Icons.check_circle
                                   : Icons.visibility_off,
                               color: isPublished
-                                  ? Colors.green
+                                  ? const Color(0xFF087A45)
                                   : Colors.orange,
                             ),
                           ],
@@ -653,10 +593,7 @@ class ManageTravelPackagesScreen extends StatelessWidget {
 
                         _packageInfo(
                           Icons.payments_outlined,
-                          formatPrice(
-                            package['price'],
-                            package['currency'],
-                          ),
+                          formatPrice(package['price'], package['currency']),
                         ),
 
                         const SizedBox(height: 13),
@@ -668,17 +605,15 @@ class ManageTravelPackagesScreen extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: isPublished
-                                ? Colors.green.shade50
+                                ? const Color(0xFF087A45)
                                 : Colors.orange.shade50,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            isPublished
-                                ? 'Published'
-                                : 'Unpublished',
+                            isPublished ? 'Published' : 'Unpublished',
                             style: TextStyle(
                               color: isPublished
-                                  ? Colors.green.shade800
+                                  ? const Color(0xFF087A45)
                                   : Colors.orange.shade800,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
@@ -701,18 +636,12 @@ class ManageTravelPackagesScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 9),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 18,
-            color: const Color(0xFF3979CE),
-          ),
+          Icon(icon, size: 18, color: const Color(0xFF087A45)),
           const SizedBox(width: 9),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                color: Colors.black54,
-              ),
+              style: const TextStyle(color: Color(0xFF718477)),
             ),
           ),
         ],

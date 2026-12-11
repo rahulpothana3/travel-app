@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,11 +11,11 @@ import 'screens/travel_partner_dashboard_screen.dart' as partner_dashboard;
 // APP COLOURS
 // ==================================================
 
-const Color primaryBlue = Color(0xFF1769AA);
-const Color secondaryBlue = Color(0xFF4299E1);
-const Color lightBlue = Color(0xFFEAF4FF);
-const Color pageBackground = Color(0xFFF5F8FC);
-const Color darkNavy = Color(0xFF172D46);
+const Color primaryBlue = Color(0xFF087A45);
+const Color secondaryBlue = Color(0xFF06452D);
+const Color lightBlue = Color(0xFFEAF5EC);
+const Color pageBackground = Color(0xFFFAFBF7);
+const Color darkNavy = Color(0xFF123D2B);
 
 // ==================================================
 // MAIN
@@ -25,9 +24,7 @@ const Color darkNavy = Color(0xFF172D46);
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const TravelBuddyApp());
 }
@@ -35,6 +32,48 @@ void main() async {
 // ==================================================
 // MAIN APP
 // ==================================================
+
+// Authentication and welcome screens use the shared Travico palette.
+final ThemeData _welcomeTheme = ThemeData(
+  useMaterial3: true,
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: const Color(0xFF087A45),
+    primary: const Color(0xFF087A45),
+    secondary: const Color(0xFF789B68),
+    surface: Colors.white,
+  ),
+  scaffoldBackgroundColor: const Color(0xFFFAFBF7),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Colors.white,
+    foregroundColor: Color(0xFF123D2B),
+    elevation: 0,
+    centerTitle: false,
+  ),
+  elevatedButtonTheme: ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xFF087A45),
+      foregroundColor: Colors.white,
+      minimumSize: const Size(0, 50),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFFE2EBE3)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFFE2EBE3)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFF087A45), width: 1.5),
+    ),
+  ),
+);
 
 class TravelBuddyApp extends StatelessWidget {
   const TravelBuddyApp({super.key});
@@ -47,12 +86,36 @@ class TravelBuddyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryBlue,
+          seedColor: const Color(0xFF087A45),
           primary: primaryBlue,
-          secondary: secondaryBlue,
+          secondary: const Color(0xFF789B68),
           surface: Colors.white,
+          onPrimary: Colors.white,
+          onSecondary: const Color(0xFF123D2B),
+          primaryContainer: const Color(0xFFEAF5EC),
+          onPrimaryContainer: const Color(0xFF123D2B),
+          secondaryContainer: const Color(0xFFEAF5EC),
+          onSecondaryContainer: const Color(0xFF123D2B),
+          tertiary: const Color(0xFF91C84E),
+          onSurface: const Color(0xFF123D2B),
+          onSurfaceVariant: const Color(0xFF718477),
+          outline: const Color(0xFF718477),
+          outlineVariant: const Color(0xFFE2EBE3),
+          surfaceTint: Colors.transparent,
+          surfaceContainerLowest: Colors.white,
+          surfaceContainerLow: Colors.white,
+          surfaceContainer: Colors.white,
+          surfaceContainerHigh: Colors.white,
+          surfaceContainerHighest: const Color(0xFFFAFBF7),
         ),
         scaffoldBackgroundColor: pageBackground,
+        navigationBarTheme: const NavigationBarThemeData(
+          indicatorColor: Color(0xFF91C84E),
+        ),
+        navigationRailTheme: const NavigationRailThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: Color(0xFF91C84E),
+        ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
           foregroundColor: darkNavy,
@@ -61,7 +124,7 @@ class TravelBuddyApp extends StatelessWidget {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: primaryBlue,
+            backgroundColor: const Color(0xFF087A45),
             foregroundColor: Colors.white,
             minimumSize: const Size(0, 50),
             shape: RoundedRectangleBorder(
@@ -74,22 +137,15 @@ class TravelBuddyApp extends StatelessWidget {
           fillColor: Colors.white,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: Color(0xFFE0E8F0),
-            ),
+            borderSide: const BorderSide(color: Color(0xFFE2EBE3)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: Color(0xFFE0E8F0),
-            ),
+            borderSide: const BorderSide(color: Color(0xFFE2EBE3)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: primaryBlue,
-              width: 1.5,
-            ),
+            borderSide: const BorderSide(color: primaryBlue, width: 1.5),
           ),
         ),
       ),
@@ -110,22 +166,20 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.userChanges(),
       builder: (context, authSnapshot) {
-        if (authSnapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (authSnapshot.connectionState == ConnectionState.waiting) {
           return const LoadingScreen();
         }
 
         if (authSnapshot.hasError) {
           return ErrorScreen(
-            message:
-                'Authentication error: ${authSnapshot.error}',
+            message: 'Authentication error: ${authSnapshot.error}',
           );
         }
 
         final user = authSnapshot.data;
 
         if (user == null) {
-          return const WelcomeScreen();
+          return Theme(data: _welcomeTheme, child: const WelcomeScreen());
         }
 
         if (!user.emailVerified) {
@@ -145,10 +199,7 @@ class AuthGate extends StatelessWidget {
 class UserRoleGate extends StatelessWidget {
   final User user;
 
-  const UserRoleGate({
-    super.key,
-    required this.user,
-  });
+  const UserRoleGate({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -158,11 +209,8 @@ class UserRoleGate extends StatelessWidget {
           .doc(user.uid)
           .snapshots(),
       builder: (context, profileSnapshot) {
-        if (profileSnapshot.connectionState ==
-            ConnectionState.waiting) {
-          return const LoadingScreen(
-            message: 'Checking your account...',
-          );
+        if (profileSnapshot.connectionState == ConnectionState.waiting) {
+          return const LoadingScreen(message: 'Checking your account...');
         }
 
         if (profileSnapshot.hasError) {
@@ -173,8 +221,7 @@ class UserRoleGate extends StatelessWidget {
           );
         }
 
-        if (!profileSnapshot.hasData ||
-            !profileSnapshot.data!.exists) {
+        if (!profileSnapshot.hasData || !profileSnapshot.data!.exists) {
           return const MissingProfileScreen();
         }
 
@@ -195,8 +242,7 @@ class UserRoleGate extends StatelessWidget {
         }
 
         if (accountType == 'travelPartner') {
-          final partnerStatus =
-              data['partnerStatus']?.toString();
+          final partnerStatus = data['partnerStatus']?.toString();
 
           switch (partnerStatus) {
             case 'pending':
@@ -226,10 +272,7 @@ class UserRoleGate extends StatelessWidget {
 class LoadingScreen extends StatelessWidget {
   final String message;
 
-  const LoadingScreen({
-    super.key,
-    this.message = 'Please wait...',
-  });
+  const LoadingScreen({super.key, this.message = 'Please wait...'});
 
   @override
   Widget build(BuildContext context) {
@@ -239,16 +282,11 @@ class LoadingScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(
-              color: primaryBlue,
-            ),
+            const CircularProgressIndicator(color: primaryBlue),
             const SizedBox(height: 18),
             Text(
               message,
-              style: const TextStyle(
-                color: darkNavy,
-                fontSize: 14,
-              ),
+              style: const TextStyle(color: darkNavy, fontSize: 14),
             ),
           ],
         ),
@@ -264,10 +302,7 @@ class LoadingScreen extends StatelessWidget {
 class ErrorScreen extends StatelessWidget {
   final String message;
 
-  const ErrorScreen({
-    super.key,
-    required this.message,
-  });
+  const ErrorScreen({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -279,11 +314,7 @@ class ErrorScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 60,
-                color: Colors.red,
-              ),
+              const Icon(Icons.error_outline, size: 60, color: Colors.red),
               const SizedBox(height: 18),
               const Text(
                 'Something went wrong',
@@ -294,10 +325,7 @@ class ErrorScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-              ),
+              Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 22),
               ElevatedButton(
                 onPressed: () {
@@ -481,7 +509,7 @@ class PartnerPendingScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.6,
-                  color: Color(0xFF718096),
+                  color: Color(0xFF718477),
                 ),
               ),
               const SizedBox(height: 14),
@@ -493,7 +521,7 @@ class PartnerPendingScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.6,
-                  color: Color(0xFF718096),
+                  color: Color(0xFF718477),
                 ),
               ),
               const SizedBox(height: 25),
@@ -503,9 +531,7 @@ class PartnerPendingScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(15),
-                  border: Border.all(
-                    color: const Color(0xFFFFD98E),
-                  ),
+                  border: Border.all(color: const Color(0xFFFFD98E)),
                 ),
                 child: const Row(
                   children: [
@@ -530,9 +556,7 @@ class PartnerPendingScreen extends StatelessWidget {
               const SizedBox(height: 25),
               Text(
                 user?.email ?? '',
-                style: const TextStyle(
-                  color: Color(0xFF718096),
-                ),
+                style: const TextStyle(color: Color(0xFF718477)),
               ),
               const SizedBox(height: 20),
               OutlinedButton.icon(
@@ -602,7 +626,7 @@ class PartnerRejectedScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.6,
-                  color: Color(0xFF718096),
+                  color: Color(0xFF718477),
                 ),
               ),
               const SizedBox(height: 12),
@@ -610,10 +634,7 @@ class PartnerRejectedScreen extends StatelessWidget {
                 'Please contact the Travel Together support '
                 'team for further information.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF718096),
-                ),
+                style: TextStyle(fontSize: 14, color: Color(0xFF718477)),
               ),
               const SizedBox(height: 25),
               ElevatedButton.icon(
@@ -680,10 +701,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
               const Text(
                 'Your account has been approved.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Color(0xFF718096),
-                ),
+                style: TextStyle(fontSize: 16, color: Color(0xFF718477)),
               ),
               const SizedBox(height: 12),
               const Text(
@@ -694,7 +712,7 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.6,
-                  color: Color(0xFF718096),
+                  color: Color(0xFF718477),
                 ),
               ),
             ],
@@ -781,9 +799,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
@@ -801,7 +817,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               Image.asset(
                                 'assets/images/travico_logo.png',
                                 height: 62,
-                                errorBuilder: (_, __, ___) => const Text(
+                                errorBuilder: (_, _, _) => const Text(
                                   'TRAVICO',
                                   style: TextStyle(
                                     color: travicoGreen,
@@ -841,7 +857,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             child: const Text(
                               'WELCOME TO TRAVICO',
                               style: TextStyle(
-                                color: darkNavy,
+                                color: Color(0xFF123D2B),
                                 fontSize: 14,
                                 letterSpacing: 0.3,
                               ),
@@ -850,24 +866,16 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           const SizedBox(height: 16),
 
                           // Headline
-                          const Text(
-                            'Explore.',
-                            style: _headlineStyle,
-                          ),
+                          const Text('Explore.', style: _headlineStyle),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             color: travicoLime,
                             child: const Text(
                               'Connect.',
                               style: _headlineStyle,
                             ),
                           ),
-                          const Text(
-                            'Travel.',
-                            style: _headlineStyle,
-                          ),
+                          const Text('Travel.', style: _headlineStyle),
                           const SizedBox(height: 18),
 
                           // Illustration
@@ -877,8 +885,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               'assets/images/welcome_illustration.png',
                               width: double.infinity,
                               fit: BoxFit.fitWidth,
-                              errorBuilder: (_, __, ___) =>
-                                  const SizedBox(
+                              errorBuilder: (_, _, _) => const SizedBox(
                                 height: 200,
                                 child: Icon(
                                   Icons.landscape,
@@ -937,8 +944,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               final active = i == currentPage;
 
                               return AnimatedContainer(
-                                duration:
-                                    const Duration(milliseconds: 200),
+                                duration: const Duration(milliseconds: 200),
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: 4,
                                 ),
@@ -948,8 +954,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   color: active
                                       ? travicoGreen
                                       : const Color(0xFFB7C9BD),
-                                  borderRadius:
-                                      BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                               );
                             }),
@@ -967,13 +972,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 foregroundColor: Colors.white,
                                 elevation: 2,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(30),
+                                  borderRadius: BorderRadius.circular(30),
                                 ),
                               ),
                               child: const Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
                                     'Get Started',
@@ -996,7 +999,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             children: [
                               const Text(
                                 'Already have an account?',
-                                style: TextStyle(color: darkNavy),
+                                style: TextStyle(color: Color(0xFF123D2B)),
                               ),
                               GestureDetector(
                                 onTap: openLogin,
@@ -1084,19 +1087,13 @@ class _LoginScreenState extends State<LoginScreen> {
           color: selected ? lightBlue : Colors.white,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: selected
-                ? primaryBlue
-                : const Color(0xFFE0E8F0),
+            color: selected ? primaryBlue : const Color(0xFFE2EBE3),
             width: selected ? 2 : 1,
           ),
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 30,
-              color: primaryBlue,
-            ),
+            Icon(icon, size: 30, color: primaryBlue),
             const SizedBox(width: 13),
             Expanded(
               child: Column(
@@ -1115,7 +1112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     description,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF718096),
+                      color: Color(0xFF718477),
                     ),
                   ),
                 ],
@@ -1125,7 +1122,7 @@ class _LoginScreenState extends State<LoginScreen> {
               selected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
-              color: selected ? primaryBlue : Colors.grey,
+              color: selected ? primaryBlue : const Color(0xFF718477),
               size: 23,
             ),
           ],
@@ -1138,9 +1135,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter your email and password'),
-        ),
+        const SnackBar(content: Text('Enter your email and password')),
       );
       return;
     }
@@ -1148,8 +1143,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => loading = true);
 
     try {
-      final credential =
-          await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text,
       );
@@ -1180,8 +1174,7 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      final accountType =
-          profile.data()?['accountType']?.toString();
+      final accountType = profile.data()?['accountType']?.toString();
 
       if (accountType != selectedLoginType) {
         await FirebaseAuth.instance.signOut();
@@ -1207,19 +1200,13 @@ class _LoginScreenState extends State<LoginScreen> {
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message ?? 'Login failed'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message ?? 'Login failed')));
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Something went wrong: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Something went wrong: $e')));
     } finally {
       if (mounted) {
         setState(() => loading = false);
@@ -1231,9 +1218,7 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => RegisterScreen(
-          initialAccountType: selectedLoginType,
-        ),
+        builder: (_) => RegisterScreen(initialAccountType: selectedLoginType),
       ),
     );
   }
@@ -1241,18 +1226,21 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Login'),
-      ),
+      appBar: AppBar(title: const Text('Login')),
       body: Padding(
         padding: const EdgeInsets.all(22),
         child: ListView(
           children: [
             const SizedBox(height: 15),
-            const Icon(
-              Icons.account_circle,
-              size: 75,
-              color: primaryBlue,
+            Image.asset(
+              'assets/images/travico_logo.png',
+              height: 62,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const Icon(
+                Icons.travel_explore,
+                size: 62,
+                color: primaryBlue,
+              ),
             ),
             const SizedBox(height: 15),
             const Text(
@@ -1268,10 +1256,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text(
               'Choose your account type to continue.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: Color(0xFF718096),
-              ),
+              style: TextStyle(fontSize: 13, color: Color(0xFF718477)),
             ),
             const SizedBox(height: 22),
 
@@ -1312,9 +1297,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 prefixIcon: const Icon(Icons.lock),
                 suffixIcon: IconButton(
                   icon: Icon(
-                    obscurePassword
-                        ? Icons.visibility
-                        : Icons.visibility_off,
+                    obscurePassword ? Icons.visibility : Icons.visibility_off,
                   ),
                   onPressed: () {
                     setState(() {
@@ -1333,8 +1316,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                                const ForgotPasswordScreen(),
+                            builder: (_) => const ForgotPasswordScreen(),
                           ),
                         );
                       },
@@ -1372,17 +1354,13 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 const Text(
                   "Don't have an account?",
-                  style: TextStyle(
-                    color: Color(0xFF718096),
-                  ),
+                  style: TextStyle(color: Color(0xFF718477)),
                 ),
                 TextButton(
                   onPressed: loading ? null : openRegister,
                   child: const Text(
                     'Register',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -1392,10 +1370,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text(
               'Your account type is checked securely before access is granted.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF718096),
-              ),
+              style: TextStyle(fontSize: 12, color: Color(0xFF718477)),
             ),
           ],
         ),
@@ -1411,10 +1386,7 @@ class _LoginScreenState extends State<LoginScreen> {
 class RegisterScreen extends StatefulWidget {
   final String initialAccountType;
 
-  const RegisterScreen({
-    super.key,
-    this.initialAccountType = 'traveller',
-  });
+  const RegisterScreen({super.key, this.initialAccountType = 'traveller'});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -1456,27 +1428,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password.isEmpty ||
         confirmPasswordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all required fields'),
-        ),
+        const SnackBar(content: Text('Please fill all required fields')),
       );
       return;
     }
 
     if (password != confirmPasswordController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Passwords do not match'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Passwords do not match')));
       return;
     }
 
     if (password.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password must be at least 6 characters'),
-        ),
+        const SnackBar(content: Text('Password must be at least 6 characters')),
       );
       return;
     }
@@ -1484,11 +1450,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => loading = true);
 
     try {
-      final credential =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(email: email, password: password);
 
       final user = credential.user;
 
@@ -1499,17 +1462,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final uid = user.uid;
       final String accountType = selectedAccountType;
 
-      final String partnerStatus =
-          accountType == 'travelPartner'
-              ? 'pending'
-              : 'notApplicable';
+      final String partnerStatus = accountType == 'travelPartner'
+          ? 'pending'
+          : 'notApplicable';
 
       await user.updateDisplayName(name);
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .set({
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'uid': uid,
         'fullName': name,
         'email': email,
@@ -1532,9 +1491,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Account created! Please verify your email.',
-          ),
+          content: Text('Account created! Please verify your email.'),
         ),
       );
 
@@ -1543,9 +1500,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message ?? 'Registration failed'),
-        ),
+        SnackBar(content: Text(e.message ?? 'Registration failed')),
       );
     } catch (e) {
       if (!mounted) return;
@@ -1586,19 +1541,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           color: selected ? lightBlue : Colors.white,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: selected
-                ? primaryBlue
-                : const Color(0xFFE0E8F0),
+            color: selected ? primaryBlue : const Color(0xFFE2EBE3),
             width: selected ? 2 : 1,
           ),
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 30,
-              color: primaryBlue,
-            ),
+            Icon(icon, size: 30, color: primaryBlue),
             const SizedBox(width: 13),
             Expanded(
               child: Column(
@@ -1617,7 +1566,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     description,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF718096),
+                      color: Color(0xFF718477),
                     ),
                   ),
                 ],
@@ -1627,7 +1576,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               selected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
-              color: selected ? primaryBlue : Colors.grey,
+              color: selected ? primaryBlue : const Color(0xFF718477),
               size: 23,
             ),
           ],
@@ -1639,30 +1588,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void openLogin() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Account'),
-      ),
+      appBar: AppBar(title: const Text('Create Account')),
       body: Padding(
         padding: const EdgeInsets.all(22),
         child: ListView(
           children: [
-            const Icon(
-              Icons.person_add_alt_1,
-              size: 75,
-              color: primaryBlue,
+            Image.asset(
+              'assets/images/travico_logo.png',
+              height: 62,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const Icon(
+                Icons.person_add_alt_1,
+                size: 62,
+                color: primaryBlue,
+              ),
             ),
             const SizedBox(height: 12),
             const Text(
-              'Join Travel Together',
+              'Join TRAVICO',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22,
@@ -1672,12 +1622,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Choose how you want to use Travel Together.',
+              'Choose how you want to use TRAVICO.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xFF718096),
-                fontSize: 13,
-              ),
+              style: TextStyle(color: Color(0xFF718477), fontSize: 13),
             ),
             const SizedBox(height: 22),
             const Text(
@@ -1733,9 +1680,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   icon: Icon(
-                    obscurePassword
-                        ? Icons.visibility
-                        : Icons.visibility_off,
+                    obscurePassword ? Icons.visibility : Icons.visibility_off,
                   ),
                   onPressed: () {
                     setState(() {
@@ -1785,17 +1730,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 const Text(
                   'Already have an account?',
-                  style: TextStyle(
-                    color: Color(0xFF718096),
-                  ),
+                  style: TextStyle(color: Color(0xFF718477)),
                 ),
                 TextButton(
                   onPressed: loading ? null : openLogin,
                   child: const Text(
                     'Login',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -1805,10 +1746,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const Text(
               'Your account category will be saved securely.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF718096),
-              ),
+              style: TextStyle(fontSize: 12, color: Color(0xFF718477)),
             ),
           ],
         ),
@@ -1825,8 +1763,7 @@ class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({super.key});
 
   @override
-  State<VerifyEmailScreen> createState() =>
-      _VerifyEmailScreenState();
+  State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
 }
 
 class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
@@ -1857,9 +1794,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not check verification: $e'),
-        ),
+        SnackBar(content: Text('Could not check verification: $e')),
       );
     } finally {
       if (mounted) {
@@ -1874,19 +1809,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Verification email sent'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Verification email sent')));
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not send email: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not send email: $e')));
     }
   }
 
@@ -1908,11 +1838,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.mark_email_unread,
-                size: 85,
-                color: primaryBlue,
-              ),
+              const Icon(Icons.mark_email_unread, size: 85, color: primaryBlue),
               const SizedBox(height: 20),
               const Text(
                 'Verify your email address',
@@ -1939,9 +1865,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 child: ElevatedButton(
                   onPressed: loading ? null : checkVerification,
                   child: loading
-                      ? const CircularProgressIndicator(
-                          color: Colors.white,
-                        )
+                      ? const CircularProgressIndicator(color: Colors.white)
                       : const Text('I Have Verified My Email'),
                 ),
               ),
@@ -1965,12 +1889,10 @@ class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() =>
-      _ForgotPasswordScreenState();
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState
-    extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final emailController = TextEditingController();
 
   bool loading = false;
@@ -1983,11 +1905,9 @@ class _ForgotPasswordScreenState
 
   Future<void> resetPassword() async {
     if (emailController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter your email address'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter your email address')));
       return;
     }
 
@@ -2001,17 +1921,13 @@ class _ForgotPasswordScreenState
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password reset email sent'),
-        ),
+        const SnackBar(content: Text('Password reset email sent')),
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message ?? 'Could not send reset email'),
-        ),
+        SnackBar(content: Text(e.message ?? 'Could not send reset email')),
       );
     } finally {
       if (mounted) {
@@ -2023,9 +1939,7 @@ class _ForgotPasswordScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Forgot Password'),
-      ),
+      appBar: AppBar(title: const Text('Forgot Password')),
       body: Padding(
         padding: const EdgeInsets.all(22),
         child: ListView(
@@ -2040,9 +1954,7 @@ class _ForgotPasswordScreenState
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-              ),
+              decoration: const InputDecoration(labelText: 'Email'),
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -2050,9 +1962,7 @@ class _ForgotPasswordScreenState
               child: ElevatedButton(
                 onPressed: loading ? null : resetPassword,
                 child: loading
-                    ? const CircularProgressIndicator(
-                        color: Colors.white,
-                      )
+                    ? const CircularProgressIndicator(color: Colors.white)
                     : const Text('Send Reset Link'),
               ),
             ),
