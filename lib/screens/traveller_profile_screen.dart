@@ -60,11 +60,17 @@ class TravellerProfileScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: pageBackground,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text(
-          'My Traveller Profile',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        toolbarHeight: 66,
+        title: Image.asset(
+          'assets/images/travico_logo_transparent.png',
+          height: 60,
+          semanticLabel: 'Travico',
+          errorBuilder: (_, _, _) => const Text(
+            'My Traveller Profile',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         backgroundColor: Colors.white,
         foregroundColor: darkText,
@@ -295,11 +301,24 @@ class TravellerProfileScreen extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
+              // Default scenic cover until the traveller uploads their own.
+              if (!validCover)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 170,
+                  child: Image.asset(
+                    'assets/images/profile_cover.png',
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(color: forestGreen),
+                  ),
+                ),
               Container(
                 height: 170,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: forestGreen,
+                  color: validCover ? forestGreen : Colors.transparent,
                   image: validCover
                       ? DecorationImage(
                           image: NetworkImage(coverUrl),
@@ -313,8 +332,8 @@ class TravellerProfileScreen extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.05),
-                        Colors.black.withValues(alpha: 0.35),
+                        Colors.black.withValues(alpha: 0.0),
+                        Colors.black.withValues(alpha: 0.18),
                       ],
                     ),
                   ),

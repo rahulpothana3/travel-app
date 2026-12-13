@@ -5,6 +5,9 @@ import 'traveller_profile_screen.dart';
 import 'booking_checkout_screen.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:ui' show ImageFilter;
+
+import '../widgets/app_background.dart';
 
 // --------------------------------------------------
 // TRAVEL TOGETHER - PREMIUM BLUE THEME
@@ -17,12 +20,21 @@ const Color pageBackground = Color(0xFFFAFBF7);
 const Color darkNavy = Color(0xFF123D2B);
 const Color mutedText = Color(0xFF718477);
 
+/// Slightly translucent white so the illustrated background shows through.
+const Color cardGlass = Color(0xE6FFFFFF);
+
 // --------------------------------------------------
 // HOME SCREEN WITH RESPONSIVE NAVIGATION
 // --------------------------------------------------
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.isGuest = false, this.onLoginRequired});
+
+  /// True when opened from the welcome screen's Skip button (not signed in).
+  final bool isGuest;
+
+  /// Called when a guest taps something that needs an account.
+  final VoidCallback? onLoginRequired;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -33,6 +45,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void changeTab(int index) {
     if (index < 0 || index > 4) return;
+
+    // Guests can only browse Home and Explore.
+    if (widget.isGuest && index > 1) {
+      widget.onLoginRequired?.call();
+      return;
+    }
 
     setState(() {
       selectedIndex = index;
@@ -45,9 +63,12 @@ class _HomeScreenState extends State<HomeScreen> {
         return HomeDashboard(
           onExplore: () => changeTab(1),
           onConnect: () => changeTab(3),
+          onLoginRequired: widget.isGuest ? widget.onLoginRequired : null,
         );
       case 1:
-        return const ExploreTripsScreen();
+        return ExploreTripsScreen(
+          onLoginRequired: widget.isGuest ? widget.onLoginRequired : null,
+        );
       case 2:
         return const BookingsScreen();
       case 3:
@@ -58,8 +79,47 @@ class _HomeScreenState extends State<HomeScreen> {
         return HomeDashboard(
           onExplore: () => changeTab(1),
           onConnect: () => changeTab(3),
+          onLoginRequired: widget.isGuest ? widget.onLoginRequired : null,
         );
     }
+  }
+
+  Widget _withGuestBanner(Widget child) {
+    if (!widget.isGuest) return child;
+
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            color: const Color(0xFFEAF5EC),
+            padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+            child: Row(
+              children: [
+                const Icon(Icons.explore_outlined, size: 18, color: primaryBlue),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'You are browsing as a guest.',
+                    style: TextStyle(
+                      color: darkNavy,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: widget.onLoginRequired,
+                  child: const Text('Login'),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: child),
+        ],
+      ),
+    );
   }
 
   final List<NavigationDestination> destinations = const [
@@ -92,9 +152,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: pageBackground,
-      body: LayoutBuilder(
+    return AppBackground(
+      asset: AppBackground.defaultAsset,
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
+      body: _withGuestBanner(LayoutBuilder(
         builder: (context, constraints) {
           final bool wideScreen = constraints.maxWidth >= 600;
 
@@ -147,25 +209,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
           return getCurrentScreen();
         },
-      ),
+      )),
       bottomNavigationBar: LayoutBuilder(
         builder: (context, constraints) {
           if (MediaQuery.of(context).size.width >= 600) {
             return const SizedBox.shrink();
           }
 
-          return NavigationBar(
+          return GlassNavBar(
             selectedIndex: selectedIndex,
-            onDestinationSelected: changeTab,
-            backgroundColor: Colors.white,
-            indicatorColor: lightBlue,
-            elevation: 8,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            destinations: destinations,
+            onChanged: changeTab,
           );
         },
       ),
-    );
+    ));
   }
 }
 
@@ -219,26 +276,80 @@ class SectionTitle extends StatelessWidget {
 // HOME DASHBOARD
 // --------------------------------------------------
 
+/// Greets the signed-in traveller by their saved name, e.g. Hello, Mohan Sai.
+/// Guests (not signed in) just see "Hello! 👋".
+class _GreetingName extends StatelessWidget {
+  const _GreetingName();
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      color: darkNavy,
+      fontSize: 17,
+      fontWeight: FontWeight.w600,
+    );
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return const Text('Hello! 👋', style: style);
+
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        final stored =
+            snapshot.data?.data()?['fullName']?.toString().trim() ?? '';
+        final name = stored.isNotEmpty ? stored : (user.displayName ?? '').trim();
+
+        return Text(
+          name.isEmpty ? 'Hello! 👋' : 'Hello, $name! 👋',
+          style: style,
+        );
+      },
+    );
+  }
+}
+
 class HomeDashboard extends StatelessWidget {
   final VoidCallback onExplore;
   final VoidCallback onConnect;
+  final VoidCallback? onLoginRequired;
 
   const HomeDashboard({
     super.key,
     required this.onExplore,
     required this.onConnect,
+    this.onLoginRequired,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-        children: [
+    // No SafeArea here: the hero photo should reach the very top of the
+    // screen, so the status-bar height is added to the top padding instead.
+    final topInset = MediaQuery.paddingOf(context).top;
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(18, 18 + topInset, 18, 28),
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Scrolls with the content, so it moves away as you scroll down.
+            Positioned(
+              top: -(18 + topInset),
+              left: -18,
+              right: -18,
+              height: HomeHeroBackdrop.height,
+              child: const HomeHeroBackdrop(),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           const BrandHeader(),
-          const Text('Hello! 👋', style: TextStyle(color: darkNavy)),
+          const _GreetingName(),
           const Text(
-            'Where do you\nwant to explore?',
+            'Where do you \nwant to explore?',
             style: TextStyle(
               color: darkNavy,
               fontSize: 25,
@@ -254,7 +365,7 @@ class HomeDashboard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 17),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: cardGlass,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
@@ -282,15 +393,23 @@ class HomeDashboard extends StatelessWidget {
 
           const SizedBox(height: 23),
 
-          Container(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+              child: Container(
             padding: const EdgeInsets.all(21),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [primaryBlue, secondaryBlue],
+              gradient: LinearGradient(
+                colors: [
+                  primaryBlue.withValues(alpha: 0.82),
+                  secondaryBlue.withValues(alpha: 0.68),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,6 +453,8 @@ class HomeDashboard extends StatelessWidget {
               ],
             ),
           ),
+            ),
+          ),
 
           const SizedBox(height: 12),
           Row(
@@ -341,11 +462,13 @@ class HomeDashboard extends StatelessWidget {
               QuickAction(
                 icon: Icons.edit_calendar_outlined,
                 title: 'Create a Trip',
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Create a Trip is coming soon.'),
-                  ),
-                ),
+                onTap:
+                    onLoginRequired ??
+                    () => ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Create a Trip is coming soon.'),
+                      ),
+                    ),
               ),
               const SizedBox(width: 10),
               QuickAction(
@@ -419,7 +542,7 @@ class HomeDashboard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardGlass,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: const Color(0xFFE2EBE3)),
             ),
@@ -492,8 +615,11 @@ class HomeDashboard extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -651,7 +777,7 @@ class TripCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 13),
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardGlass,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE2EBE3)),
       ),
@@ -733,7 +859,10 @@ class TripCard extends StatelessWidget {
 // --------------------------------------------------
 
 class ExploreTripsScreen extends StatefulWidget {
-  const ExploreTripsScreen({super.key});
+  const ExploreTripsScreen({super.key, this.onLoginRequired});
+
+  /// Set for guests: opening a package asks them to log in first.
+  final VoidCallback? onLoginRequired;
 
   @override
   State<ExploreTripsScreen> createState() => _ExploreTripsScreenState();
@@ -783,6 +912,11 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
   }
 
   void showPackageDetails(BuildContext context, Map<String, dynamic> package) {
+    if (widget.onLoginRequired != null) {
+      widget.onLoginRequired!();
+      return;
+    }
+
     final title = package['title']?.toString() ?? 'Travel Package';
     final destination = package['destination']?.toString() ?? '';
     final description = package['description']?.toString() ?? '';
@@ -1141,7 +1275,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
           }).toList();
 
           return ListView(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
             children: [
               const BrandHeader(),
               const Text(
@@ -1165,7 +1299,7 @@ class _ExploreTripsScreenState extends State<ExploreTripsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardGlass,
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: const Color(0xFFE2EBE3)),
                 ),
@@ -1341,7 +1475,7 @@ class PublishedPackageCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardGlass,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE2EBE3)),
       ),
@@ -1525,7 +1659,7 @@ class BookingsScreen extends StatelessWidget {
           });
 
           return ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
             children: [
               const BrandHeader(),
               const Text(
@@ -1546,7 +1680,7 @@ class BookingsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(17),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardGlass,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -1739,7 +1873,7 @@ class ConnectScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
         children: [
           const BrandHeader(),
           const Text(
@@ -1893,7 +2027,7 @@ class FeatureTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardGlass,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2EBE3)),
       ),
@@ -1987,10 +2121,16 @@ class BrandHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Image.asset('assets/images/travico_logo.png', height: 48),
+          Image.asset(
+            'assets/images/travico_logo_transparent.png',
+            height: 80,
+            semanticLabel: 'Travico',
+            errorBuilder: (_, _, _) =>
+                Image.asset('assets/images/travico_logo.png', height: 48),
+          ),
           const Spacer(),
           const Icon(Icons.notifications_none, color: primaryBlue),
         ],

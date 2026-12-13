@@ -6,6 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'firebase_options.dart';
 import 'screens/traveller_dashboard_screen.dart' as dashboard;
 import 'screens/travel_partner_dashboard_screen.dart' as partner_dashboard;
+import 'screens/welcome_screen.dart';
+import 'widgets/app_background.dart';
 
 // ==================================================
 // APP COLOURS
@@ -32,48 +34,6 @@ void main() async {
 // ==================================================
 // MAIN APP
 // ==================================================
-
-// Authentication and welcome screens use the shared Travico palette.
-final ThemeData _welcomeTheme = ThemeData(
-  useMaterial3: true,
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFF087A45),
-    primary: const Color(0xFF087A45),
-    secondary: const Color(0xFF789B68),
-    surface: Colors.white,
-  ),
-  scaffoldBackgroundColor: const Color(0xFFFAFBF7),
-  appBarTheme: const AppBarTheme(
-    backgroundColor: Colors.white,
-    foregroundColor: Color(0xFF123D2B),
-    elevation: 0,
-    centerTitle: false,
-  ),
-  elevatedButtonTheme: ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xFF087A45),
-      foregroundColor: Colors.white,
-      minimumSize: const Size(0, 50),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-    ),
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: Colors.white,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE2EBE3)),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE2EBE3)),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFF087A45), width: 1.5),
-    ),
-  ),
-);
 
 class TravelBuddyApp extends StatelessWidget {
   const TravelBuddyApp({super.key});
@@ -179,7 +139,30 @@ class AuthGate extends StatelessWidget {
         final user = authSnapshot.data;
 
         if (user == null) {
-          return Theme(data: _welcomeTheme, child: const WelcomeScreen());
+          return WelcomeScreen(
+            onLogin: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const LoginScreen()),
+            ),
+            onRegister: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RegisterScreen()),
+            ),
+            // Skip: browse as a guest. Anything that needs an account sends
+            // the person to the login screen.
+            onSkip: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (guestContext) => dashboard.HomeScreen(
+                  isGuest: true,
+                  onLoginRequired: () => Navigator.push(
+                    guestContext,
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  ),
+                ),
+              ),
+            ),
+          );
         }
 
         if (!user.emailVerified) {
@@ -724,320 +707,6 @@ class TravelPartnerDashboardScreen extends StatelessWidget {
 }
 
 // ==================================================
-// WELCOME SCREEN (TRAVICO ONBOARDING)
-// ==================================================
-
-const Color travicoGreen = Color(0xFF0E5A3A);
-const Color travicoLime = Color(0xFF8CD13F);
-const Color travicoChip = Color(0xFFE3EBDD);
-const Color travicoBackground = Color(0xFFFBFBF6);
-
-class _OnboardingPage {
-  final String headline;
-  final String subtitle;
-
-  const _OnboardingPage(this.headline, this.subtitle);
-}
-
-class WelcomeScreen extends StatefulWidget {
-  const WelcomeScreen({super.key});
-
-  @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
-}
-
-class _WelcomeScreenState extends State<WelcomeScreen> {
-  final PageController pageController = PageController();
-  int currentPage = 0;
-
-  // Add your own illustrations per page later if you want.
-  static const List<_OnboardingPage> pages = [
-    _OnboardingPage(
-      'Your All-in-One Social\nTravel & Booking Platform',
-      'Discover destinations, book verified packages,\nand never travel alone again.',
-    ),
-    _OnboardingPage(
-      'Discover Amazing\nDestinations',
-      'Browse trips from trusted travel partners\nand find your next adventure.',
-    ),
-    _OnboardingPage(
-      'Meet Travel Buddies',
-      'Connect with people who love the same\nplaces and travel styles as you.',
-    ),
-    _OnboardingPage(
-      'Book With Confidence',
-      'Choose verified packages and keep all\nyour bookings in one place.',
-    ),
-  ];
-
-  @override
-  void dispose() {
-    pageController.dispose();
-    super.dispose();
-  }
-
-  void openLogin() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
-  }
-
-  void openRegister() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: travicoBackground,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      child: Column(
-                        children: [
-                          // Logo + Skip
-                          Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/travico_logo.png',
-                                height: 62,
-                                errorBuilder: (_, _, _) => const Text(
-                                  'TRAVICO',
-                                  style: TextStyle(
-                                    color: travicoGreen,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 20,
-                                  ),
-                                ),
-                              ),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: openLogin,
-                                  child: const Text(
-                                    'Skip',
-                                    style: TextStyle(
-                                      color: travicoGreen,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Welcome chip
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: travicoChip,
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: const Text(
-                              'WELCOME TO TRAVICO',
-                              style: TextStyle(
-                                color: Color(0xFF123D2B),
-                                fontSize: 14,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Headline
-                          const Text('Explore.', style: _headlineStyle),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            color: travicoLime,
-                            child: const Text(
-                              'Connect.',
-                              style: _headlineStyle,
-                            ),
-                          ),
-                          const Text('Travel.', style: _headlineStyle),
-                          const SizedBox(height: 18),
-
-                          // Illustration
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.asset(
-                              'assets/images/welcome_illustration.png',
-                              width: double.infinity,
-                              fit: BoxFit.fitWidth,
-                              errorBuilder: (_, _, _) => const SizedBox(
-                                height: 200,
-                                child: Icon(
-                                  Icons.landscape,
-                                  size: 80,
-                                  color: travicoGreen,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-
-                          // Swipeable text
-                          SizedBox(
-                            height: 135,
-                            child: PageView.builder(
-                              controller: pageController,
-                              itemCount: pages.length,
-                              onPageChanged: (index) {
-                                setState(() => currentPage = index);
-                              },
-                              itemBuilder: (context, index) {
-                                final page = pages[index];
-
-                                return Column(
-                                  children: [
-                                    Text(
-                                      page.headline,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.bold,
-                                        color: Color(0xFF0B3D2A),
-                                        height: 1.25,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      page.subtitle,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        height: 1.45,
-                                        color: Color(0xFF3A4A44),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-
-                          // Page dots
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(pages.length, (i) {
-                              final active = i == currentPage;
-
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                ),
-                                height: 8,
-                                width: active ? 12 : 8,
-                                decoration: BoxDecoration(
-                                  color: active
-                                      ? travicoGreen
-                                      : const Color(0xFFB7C9BD),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              );
-                            }),
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Get Started
-                          SizedBox(
-                            width: double.infinity,
-                            height: 56,
-                            child: ElevatedButton(
-                              onPressed: openRegister,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: travicoGreen,
-                                foregroundColor: Colors.white,
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                ),
-                              ),
-                              child: const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'Get Started',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Icon(Icons.arrow_forward, size: 20),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Sign in
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text(
-                                'Already have an account?',
-                                style: TextStyle(color: Color(0xFF123D2B)),
-                              ),
-                              GestureDetector(
-                                onTap: openLogin,
-                                child: const Padding(
-                                  padding: EdgeInsets.all(6),
-                                  child: Text(
-                                    'Sign In',
-                                    style: TextStyle(
-                                      color: travicoGreen,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-const TextStyle _headlineStyle = TextStyle(
-  fontSize: 34,
-  fontWeight: FontWeight.bold,
-  color: Color(0xFF0B3D2A),
-  height: 1.2,
-);
-
-// ==================================================
 // LOGIN SCREEN
 // ==================================================
 
@@ -1225,16 +894,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Login')),
+    return AppBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title: const Text('Login'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(22),
         child: ListView(
           children: [
             const SizedBox(height: 15),
             Image.asset(
-              'assets/images/travico_logo.png',
-              height: 62,
+              'assets/images/travico_logo_transparent.png',
+              height: 100,
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => const Icon(
                 Icons.travel_explore,
@@ -1284,7 +958,7 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                labelText: 'Email',
+                hintText: 'Email',
                 prefixIcon: Icon(Icons.email),
               ),
             ),
@@ -1293,7 +967,7 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: passwordController,
               obscureText: obscurePassword,
               decoration: InputDecoration(
-                labelText: 'Password',
+                hintText: 'Password',
                 prefixIcon: const Icon(Icons.lock),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -1375,7 +1049,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -1594,15 +1268,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Create Account')),
+    return AppBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title: const Text('Create Account'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(22),
         child: ListView(
           children: [
             Image.asset(
-              'assets/images/travico_logo.png',
-              height: 62,
+              'assets/images/travico_logo_transparent.png',
+              height: 100,
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => const Icon(
                 Icons.person_add_alt_1,
@@ -1658,7 +1337,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: nameController,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                labelText: 'Full Name',
+                hintText: 'Full Name',
                 prefixIcon: Icon(Icons.person_outline),
               ),
             ),
@@ -1667,7 +1346,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                labelText: 'Email',
+                hintText: 'Email',
                 prefixIcon: Icon(Icons.email_outlined),
               ),
             ),
@@ -1676,7 +1355,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: passwordController,
               obscureText: obscurePassword,
               decoration: InputDecoration(
-                labelText: 'Password',
+                hintText: 'Password',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -1695,7 +1374,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: confirmPasswordController,
               obscureText: obscurePassword,
               decoration: const InputDecoration(
-                labelText: 'Confirm Password',
+                hintText: 'Confirm Password',
                 prefixIcon: Icon(Icons.lock_outline),
               ),
             ),
@@ -1751,7 +1430,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
